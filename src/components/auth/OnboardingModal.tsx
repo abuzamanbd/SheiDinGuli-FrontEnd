@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { bff } from '@/lib/bff';
 import { toBn } from '@/lib/bn';
-import { GEO_BD } from '@/lib/geo-bd';
+import { loadPlaceTree, loadThanas, loadVillages, type PlaceCountry, type PlaceOpt } from '@/lib/geo';
 import type { SessionUser } from '@/lib/auth/types';
 import { Icon } from '../Icon';
 
@@ -16,31 +16,29 @@ export const LATER_KEY = 'sdg_onboarding_later';
 const MIN_AGE = 13;
 
 export interface ProfileValues {
-  day: string; month: string; year: string; phone: string; gender: string;
-  division: string; district: string; thana: string; village: string; visibility: 'district' | 'division' | 'hidden';
+  day: string; month: string; year: string; phone: string; dial: '880' | '91'; gender: string;
+  country: string; division: string; district: string; thana: string; village: string; visibility: 'district' | 'division' | 'hidden';
 }
 
-const firstDistrict = (div: string) => Object.keys(GEO_BD[div] ?? {})[0] ?? '';
-export const emptyProfile = (): ProfileValues => {
-  const division = Object.keys(GEO_BD)[0];
-  const district = firstDistrict(division);
-  return { day: '', month: '', year: '', phone: '', gender: '', division, district, thana: GEO_BD[division][district][0], village: '', visibility: 'district' };
-};
+export const emptyProfile = (): ProfileValues => ({ day: '', month: '', year: '', phone: '', dial: '880', gender: '', country: 'বাংলাদেশ', division: '', district: '', thana: '', village: '', visibility: 'district' });
 
 /** Converts the form to what the API expects, or returns the first problem in Bengali. */
-export function toPayload(v: ProfileValues): { error: string } | { payload: Record<string, unknown> } {
+export function toPayload(v: ProfileValues, requirePlace = true): { error: string } | { payload: Record<string, unknown> } {
   if (!v.day || !v.month || !v.year) return { error: 'জন্মতারিখ বেছে নিন।' };
   const dob = new Date(Date.UTC(+v.year, +v.month - 1, +v.day));
   if (dob.getUTCMonth() !== +v.month - 1) return { error: 'জন্মতারিখটি সঠিক নয়।' };
   const cutoff = new Date(); cutoff.setUTCFullYear(cutoff.getUTCFullYear() - MIN_AGE);
   if (dob > cutoff) return { error: `লেখক হতে বয়স কমপক্ষে ${toBn(MIN_AGE)} বছর হতে হবে।` };
-  const digits = BN_TO_EN(v.phone).replace(/\D/g, '').replace(/^880/, '').replace(/^0/, '');
-  if (!/^1[3-9]\d{8}$/.test(digits)) return { error: 'মোবাইল নম্বরটি সঠিক নয় (যেমন: ১৭১২-৩৪৫৬৭৮)।' };
+  const india = v.dial === '91';
+  const digits = BN_TO_EN(v.phone).replace(/\D/g, '').replace(india ? /^91/ : /^880/, '').replace(/^0/, '');
+  if (!(india ? /^[6-9]\d{9}$/ : /^1[3-9]\d{8}$/).test(digits)) return { error: india ? 'মোবাইল নম্বরটি সঠিক নয় (১০ অঙ্কের ভারতীয় নম্বর)।' : 'মোবাইল নম্বরটি সঠিক নয় (যেমন: ১৭১২-৩৪৫৬৭৮)।' };
+  if (requirePlace && !v.division) return { error: 'বিভাগ বা রাজ্য বেছে নিন।' };
+  if (requirePlace && !v.district) return { error: 'জেলা বেছে নিন।' };
   return {
     payload: {
-      mobile: `+880${digits}`,
+      mobile: `${india ? '+91' : '+880'}${digits}`,
       dateOfBirth: `${v.year}-${v.month.padStart(2, '0')}-${v.day.padStart(2, '0')}`,
-      gender: v.gender || null, division: v.division, district: v.district, thana: v.thana,
+      gender: v.gender || null, country: v.country, division: v.division, district: v.district, thana: v.thana.trim() || null,
       village: v.village.trim() || null, hometownVisibility: v.visibility
     }
   };
@@ -77,8 +75,9 @@ export function PersonalFields({ v, set }: { v: ProfileValues; set: (p: Partial<
       <div className="c-ob__group">
         <label htmlFor="ob-phone" className="c-ob__legend">মোবাইল নম্বর <b>*</b></label>
         <div className="c-ob__phone">
-          <span className="c-ob__code"><span className="c-ob__flag" aria-hidden="true" />+৮৮০</span>
-          <input id="ob-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="১XXX-XXXXXX" value={v.phone} onChange={(e) => set({ phone: e.target.value })} />
+          <span className="c-ob__code"><span className="c-ob__flag" aria-hidden="true" />
+            <select aria-label="দেশের কোড" className="c-ob__dial" value={v.dial} onChange={(e) => set({ dial: e.target.value as '880' | '91' })}><option value="880">+৮৮০</option><option value="91">+৯১</option></select></span>
+          <input id="ob-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder={v.dial === '91' ? 'XXXXX XXXXX' : '১XXX-XXXXXX'} value={v.phone} onChange={(e) => set({ phone: e.target.value })} />
         </div>
         <span className="c-ob__hint">নম্বরটি আপনার প্রোফাইলে কেউ দেখবে না।</span>
       </div>
@@ -95,33 +94,76 @@ export function PersonalFields({ v, set }: { v: ProfileValues; set: (p: Partial<
   );
 }
 
-/** Step 2 fields: hometown and how much of it is public. Reused by the profile page. */
+const OTHER = '__other';
+
+/** Step 2 fields: hometown (country > division/state > district > thana > village) and how much of it is public. Reused by the profile page. */
 export function AddressFields({ v, set }: { v: ProfileValues; set: (p: Partial<ProfileValues>) => void }) {
-  const districts = Object.keys(GEO_BD[v.division] ?? {});
-  const thanas = GEO_BD[v.division]?.[v.district] ?? [];
-  const line = [v.village.trim(), v.thana, v.district, `${v.division} বিভাগ`].filter(Boolean).join(', ');
+  const [tree, setTree] = useState<PlaceCountry[] | null>(null);
+  const [thanas, setThanas] = useState<PlaceOpt[]>([]);
+  const [thanasReady, setThanasReady] = useState(false);
+  const [villages, setVillages] = useState<PlaceOpt[]>([]);
+  const [typed, setTyped] = useState(false);
+
+  useEffect(() => { let live = true; void loadPlaceTree().then((t) => { if (live) setTree(t); }); return () => { live = false; }; }, []);
+
+  const country = tree?.find((c) => c.name === v.country) ?? tree?.[0];
+  const division = country?.divisions.find((d) => d.name === v.division);
+  const district = division?.districts.find((d) => d.name === v.district);
+  const thana = thanas.find((t) => t.name === v.thana);
+
+  useEffect(() => {
+    let live = true;
+    setThanas([]); setThanasReady(false);
+    if (district) void loadThanas(district.id).then((t) => { if (live) { setThanas(t); setThanasReady(true); } });
+    return () => { live = false; };
+  }, [district?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let live = true;
+    setVillages([]);
+    if (thana) void loadVillages(thana.id).then((t) => { if (live) setVillages(t); });
+    return () => { live = false; };
+  }, [thana?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A saved thana that is not in the list (typed by hand earlier) shows in the text box.
+  const showText = typed || (thanasReady && ((!!v.thana && !thana) || thanas.length === 0));
+  const place = [v.village.trim(), v.thana, v.district, v.division, country && country.iso2 !== 'BD' ? country.name : ''].filter(Boolean).join(', ');
   const privacy: [ProfileValues['visibility'], string, string][] = [
-    ['district', 'শুধু জেলা', `(যেমন: ${v.district})`], ['division', 'শুধু বিভাগ', `(যেমন: ${v.division})`], ['hidden', 'কিছুই দেখাবে না', '']
+    ['district', 'শুধু জেলা', v.district ? `(যেমন: ${v.district})` : ''], ['division', `শুধু ${country?.divisionLabel ?? 'বিভাগ'}`, v.division ? `(যেমন: ${v.division})` : ''], ['hidden', 'কিছুই দেখাবে না', '']
   ];
   return (
     <>
       <div className="c-ob__grid">
-        <div><label htmlFor="ob-div" className="c-ob__legend">বিভাগ <b>*</b></label>
-          <Select id="ob-div" label="বিভাগ" value={v.division} onChange={(division) => { const d = firstDistrict(division); set({ division, district: d, thana: GEO_BD[division][d][0] }); }}>
-            {Object.keys(GEO_BD).map((d) => <option key={d}>{d}</option>)}
+        <div><label htmlFor="ob-country" className="c-ob__legend">দেশ <b>*</b></label>
+          <Select id="ob-country" label="দেশ" value={country?.name ?? v.country} onChange={(c) => { setTyped(false); set({ country: c, division: '', district: '', thana: '', village: '' }); }}>
+            {(tree ?? []).map((c) => <option key={c.id}>{c.name}</option>)}
+            {tree === null && <option>{v.country}</option>}
           </Select></div>
-        <div><label htmlFor="ob-dist" className="c-ob__legend">জেলা <b>*</b></label>
-          <Select id="ob-dist" label="জেলা" value={v.district} onChange={(district) => set({ district, thana: GEO_BD[v.division][district][0] })}>
-            {districts.map((d) => <option key={d}>{d}</option>)}
+        <div><label htmlFor="ob-div" className="c-ob__legend">{country?.divisionLabel ?? 'বিভাগ'} <b>*</b></label>
+          <Select id="ob-div" label={country?.divisionLabel ?? 'বিভাগ'} value={v.division} onChange={(d) => { setTyped(false); set({ division: d, district: '', thana: '', village: '' }); }}>
+            <option value="">বেছে নিন</option>
+            {(country?.divisions ?? []).map((d) => <option key={d.id}>{d.name}</option>)}
           </Select></div>
-        <div><label htmlFor="ob-thana" className="c-ob__legend">থানা / উপজেলা <b>*</b></label>
-          <Select id="ob-thana" label="থানা" value={v.thana} onChange={(thana) => set({ thana })}>
-            {thanas.map((d) => <option key={d}>{d}</option>)}
+        <div><label htmlFor="ob-dist" className="c-ob__legend">{country?.districtLabel ?? 'জেলা'} <b>*</b></label>
+          <Select id="ob-dist" label={country?.districtLabel ?? 'জেলা'} value={v.district} onChange={(d) => { setTyped(false); set({ district: d, thana: '', village: '' }); }}>
+            <option value="">বেছে নিন</option>
+            {(division?.districts ?? []).map((d) => <option key={d.id}>{d.name}</option>)}
           </Select></div>
+        <div><label htmlFor="ob-thana" className="c-ob__legend">{country?.thanaLabel ?? 'থানা / উপজেলা'}</label>
+          {showText ? (
+            <input id="ob-thana" className="c-input" maxLength={100} placeholder="নাম লিখুন" value={v.thana} onChange={(e) => set({ thana: e.target.value })} />
+          ) : (
+            <Select id="ob-thana" label="থানা" value={thana ? v.thana : ''} onChange={(t) => { if (t === OTHER) { setTyped(true); set({ thana: '', village: '' }); } else set({ thana: t, village: '' }); }}>
+              <option value="">বেছে নিন</option>
+              {thanas.map((t) => <option key={t.id}>{t.name}</option>)}
+              {district && <option value={OTHER}>তালিকায় নেই — নিজে লিখব</option>}
+            </Select>
+          )}</div>
         <div><label htmlFor="ob-village" className="c-ob__legend">গ্রাম / মহল্লা</label>
-          <input id="ob-village" className="c-input" maxLength={100} placeholder="গ্রাম বা মহল্লার নাম" value={v.village} onChange={(e) => set({ village: e.target.value })} /></div>
+          <input id="ob-village" className="c-input" maxLength={100} list="ob-village-list" placeholder="গ্রাম বা মহল্লার নাম" value={v.village} onChange={(e) => set({ village: e.target.value })} />
+          <datalist id="ob-village-list">{villages.map((x) => <option key={x.id} value={x.name} />)}</datalist></div>
       </div>
-      <div className="c-ob__address"><Icon name="pin" width={18} height={18} /><b>{line}</b></div>
+      <div className="c-ob__address"><Icon name="pin" width={18} height={18} /><b>{place || 'আপনার স্থান বেছে নিন'}</b></div>
       <fieldset className="c-ob__privacy">
         <legend>প্রোফাইলে কতটুকু দেখাবে</legend>
         <div role="radiogroup">
@@ -162,7 +204,7 @@ export function OnboardingModal({ user, onClose }: { user: SessionUser; onClose:
   function next() {
     setError(null);
     if (step === 1) {
-      const r = toPayload(v);
+      const r = toPayload(v, false);
       if ('error' in r) return setError(r.error);
       return setStep(2);
     }
@@ -171,7 +213,7 @@ export function OnboardingModal({ user, onClose }: { user: SessionUser; onClose:
 
   async function save() {
     const r = toPayload(v);
-    if ('error' in r) { setStep(1); return setError(r.error); }
+    if ('error' in r) { setStep(/বিভাগ|জেলা/.test(r.error) ? 2 : 1); return setError(r.error); }
     setBusy(true);
     const res = await bff('POST', 'users/me/onboarding', r.payload);
     setBusy(false);

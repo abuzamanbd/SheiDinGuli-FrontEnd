@@ -9,7 +9,10 @@ import { SectionHead } from '@/components/sections/SectionHead';
 import { ArticleReader } from '@/components/article/ArticleReader';
 import { Comments } from '@/components/social/Comments';
 import { ViewTracker } from '@/components/social/ViewTracker';
-import { AuthorBox, PrevNext, ReportLink } from '@/components/article/ArticleExtras';
+import { AuthorBox, PrevNext } from '@/components/article/ArticleExtras';
+import { SeriesBox } from '@/components/article/SeriesBox';
+import { getSeriesNavFromApi } from '@/lib/api/http';
+import { ReportButton } from '@/components/social/ReportButton';
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   // Next hands over the path still percent-encoded, and Bengali slugs are common.
@@ -18,7 +21,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   try { slug = decodeURIComponent(rawSlug); } catch { /* keep as is */ }
   const post = await api.getPost(slug);
   if (!post) notFound();
-  const [author, related] = await Promise.all([api.getAuthor(post.authorUsername), api.getRelatedPosts(slug, 3)]);
+  const [author, related, seriesNav] = await Promise.all([api.getAuthor(post.authorUsername), api.getRelatedPosts(slug, 3), getSeriesNavFromApi(slug)]);
 
   // Body arrives as clean HTML (the backend sanitises it). The in-article ad goes after the 3rd paragraph.
   const parts = post.bodyHtml.split(/(?<=<\/p>)/).filter(Boolean);
@@ -35,6 +38,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </nav>
         <div className="p-article__labels"><span className="c-badge c-badge--solid">{post.kindLabel}</span><span className="c-badge">{post.categoryName}</span></div>
         <h1 className="p-article__title">{post.title}</h1>
+        {post.coverUrl && /* eslint-disable-next-line @next/next/no-img-element */ <img className="p-article__cover" src={post.coverUrl} alt="" loading="eager" />}
         {post.subtitle && <p className="p-article__subtitle">{post.subtitle}</p>}
         <div className="p-article__byline">
           <Avatar name={post.authorName} />
@@ -50,13 +54,14 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
       <div className="l-wrap l-wrap--read">
         <ArticleReader theme={post.articleTheme} parts={parts} likes={post.likes} postId={post.id} adSlot={<AdSlot slot="post.inarticle" shape="inline" />} />
+        {seriesNav && <SeriesBox nav={seriesNav} currentSlug={post.slug} />}
         <div className="p-article__tags">
           <div>{post.tags.map((t) => <Link key={t} href={`/topic/${encodeURIComponent(t)}`} className="c-chip">{t}</Link>)}</div>
-          <ReportLink />
+          <ReportButton postId={post.id} />
         </div>
         <AuthorBox post={post} author={author} />
         <PrevNext post={post} />
-        <Comments postId={post.id} enabled={post.commentsEnabled !== false} />
+        <Comments postId={post.id} enabled={post.commentsEnabled !== false} initialCount={post.commentCount ?? 0} />
         <div className="l-ad-row"><AdSlot slot="post.bottom" shape="banner" /></div>
       </div>
 

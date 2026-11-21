@@ -10,6 +10,7 @@ import { Extension } from '@tiptap/core';
 import { Icon, type IconName } from '../Icon';
 import { BODY_FONTS, BODY_SIZES, type BodyFontId } from '@/lib/taxonomy';
 import { toBn } from '@/lib/bn';
+import { uploadImage } from '@/lib/upload';
 
 /** In poem mode Enter makes a new line (not a new paragraph); Enter on an empty line starts a new stanza. */
 const PoemEnter = (isPoem: () => boolean) => Extension.create({
@@ -137,26 +138,49 @@ function Toolbar({ editor, font, size, poemMode, onFont, onSize, onPoem, panel, 
 function InsertPanel({ kind, editor, close }: { kind: 'link' | 'image'; editor: Editor; close: () => void }) {
   const [url, setUrl] = useState(kind === 'link' ? (editor.getAttributes('link').href as string | undefined) ?? '' : '');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => ref.current?.focus(), []);
 
   const apply = () => {
     const v = url.trim();
-    if (kind === 'link' && !v) { editor.chain().focus().extendMarkRange('link').unsetLink().run(); close(); return; }
+    if (!v) { editor.chain().focus().extendMarkRange('link').unsetLink().run(); close(); return; }
     if (!/^https?:\/\/\S+$/i.test(v)) { setError('https:// দিয়ে শুরু হওয়া সঠিক ঠিকানা দিন'); return; }
-    if (kind === 'link') editor.chain().focus().extendMarkRange('link').setLink({ href: v }).run();
-    else editor.chain().focus().setImage({ src: v }).run();
+    editor.chain().focus().extendMarkRange('link').setLink({ href: v }).run();
     close();
   };
 
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true); setError('');
+    const r = await uploadImage(file, { maxSide: 1600 });
+    setBusy(false);
+    if (!r.ok || !r.data) { setError(r.message ?? 'ছবি আপলোড করা যায়নি।'); return; }
+    editor.chain().focus().setImage({ src: r.data.url, alt: '' }).run();
+    close();
+  }
+
+  if (kind === 'image') {
+    return (
+      <div className="c-editor__insert">
+        <label className="c-editor__insert-label">ছবি বেছে নিন (JPG, PNG, WebP বা GIF)</label>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pick} disabled={busy} />
+        <button type="button" className="c-btn c-btn--ghost" onClick={close}>বাতিল</button>
+        {busy && <span className="c-field__hint">আপলোড হচ্ছে…</span>}
+        {error && <span className="c-field__error">{error}</span>}
+      </div>
+    );
+  }
+
   return (
     <div className="c-editor__insert">
-      <label className="c-editor__insert-label" htmlFor="ed-insert">{kind === 'link' ? 'লিংকের ঠিকানা' : 'ছবির ঠিকানা (URL)'}</label>
+      <label className="c-editor__insert-label" htmlFor="ed-insert">লিংকের ঠিকানা</label>
       <input id="ed-insert" ref={ref} className="c-input" value={url} placeholder="https://" onChange={(e) => { setUrl(e.target.value); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } if (e.key === 'Escape') close(); }} aria-invalid={error ? 'true' : undefined} />
-      <button type="button" className="c-btn" onClick={apply}>{kind === 'link' ? 'যোগ করুন' : 'ছবি বসান'}</button>
+      <button type="button" className="c-btn" onClick={apply}>যোগ করুন</button>
       <button type="button" className="c-btn c-btn--ghost" onClick={close}>বাতিল</button>
       {error && <span className="c-field__error">{error}</span>}
-      {kind === 'image' && !error && <span className="c-field__hint">ছবি আপলোড সুবিধা সার্ভার যুক্ত হওয়ার পর আসবে; এখন ছবির লিংক বসানো যাবে।</span>}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="p-category" data-section="category.page">
-      <div className="l-wrap l-ad-row"><AdSlot slot="category.top" shape="banner" /></div>
+      <div className="l-wrap l-ad-row"><AdSlot slot="category.top" shape="banner" category={cat.slug} /></div>
       <div className="l-wrap">
         <header className="p-category__head">
           {cat.parentName && cat.parentSlug && <Link href={`/category/${cat.parentSlug}`} className="p-category__crumb">← {cat.parentName}</Link>}

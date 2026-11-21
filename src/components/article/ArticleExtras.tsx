@@ -26,6 +26,3 @@ export function PrevNext({ post }: { post: PostFullData }) {
   );
 }
 
-export function ReportLink() {
-  return <a href="#" className="p-article__report"><Icon name="flag" />অনুপযুক্ত মনে হলে জানান</a>;
-}

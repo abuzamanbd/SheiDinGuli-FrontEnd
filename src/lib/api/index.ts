@@ -1,8 +1,9 @@
 import { mockApi } from './mock';
 import {
-  USE_MOCK, getAuthorFromApi, getAuthorPostsFromApi, getMenuFromApi, getPostFromApi, getPostsForSourceFromApi, getRelatedFromApi
+  USE_MOCK, getAuthorFromApi, getHomeConfigFromApi, getAuthorPostsFromApi, getMenuFromApi, getPostFromApi, getPostsForSourceFromApi, getRelatedFromApi
 } from './http';
 import type { SiteApi } from './types';
+import { DEFAULT_HOME } from '../home-default';
 
 /**
  * The one place the pages get data from. Menus, settings, themes and home layout are still sample data.
@@ -11,6 +12,13 @@ import type { SiteApi } from './types';
  */
 export const api: SiteApi = {
   ...mockApi,
+  /** Saved layout wins; any block the saved list does not know yet (added in a later release) is appended from the defaults. */
+  async getHomeConfig() {
+    const saved = await getHomeConfigFromApi();
+    if (!saved) return DEFAULT_HOME;
+    const known = new Set(saved.sections.map((s) => s.key));
+    return { ...saved, sections: [...saved.sections, ...DEFAULT_HOME.sections.filter((s) => !known.has(s.key))] };
+  },
   async getMenu() {
     return (await getMenuFromApi()) ?? mockApi.getMenu();
   },

@@ -2,7 +2,9 @@ export interface SocialState { liked: boolean; likes: number; following: boolean
 export interface CommentItem {
   id: string; parentId: string | null; authorName: string; authorUsername: string; body: string;
   createdAtUtc: string; status: 'visible' | 'held'; isMine: boolean;
+  replyCount?: number; replies?: CommentItem[];
 }
+export interface CommentPage { items: CommentItem[]; nextBefore: string | null }
 export interface HeldComment { id: string; postTitle: string; postSlug: string; authorName: string; authorUsername: string; body: string; note: string | null; createdAtUtc: string }
 
 const GUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;

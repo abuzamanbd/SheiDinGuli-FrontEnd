@@ -10,7 +10,7 @@ import { refreshSession } from '@/lib/auth/refresh';
  */
 const ALLOWED = [
   /^posts(\/|$)/, /^review(\/|$)/, /^users\/me(\/|$)/,
-  /^notifications(\/|$)/, /^public\//, /^social(\/|$)/, /^admin\/(posts|menus|categories|settings)(\/|$)/, /^roles(\/|$)/, /^users\/staff(\/|$)/, /^users\/[0-9a-fA-F-]{36}\/(roles|suspend|activate)$/
+  /^notifications(\/|$)/, /^media$/, /^reports\/posts\/[0-9a-fA-F-]{36}$/, /^authors\/[^/]+$/, /^public\//, /^social(\/|$)/, /^admin\/(posts|menus|categories|settings|catalog|policy|pages|reports|ads|authors|geo)(\/|$)/, /^roles(\/|$)/, /^users\/staff(\/|$)/, /^users\/[0-9a-fA-F-]{36}\/(roles|suspend|activate)$/
 ];
 
 /** These work without signing in (a signed-in caller just gets more: their own held comments, their like state). */
@@ -43,10 +43,12 @@ async function forward(request: NextRequest, ctx: { params: Promise<{ path: stri
   if (!token) await renew();
 
   const hasBody = request.method !== 'GET' && request.method !== 'DELETE';
-  const body = hasBody ? await request.text() : undefined;
+  const incomingType = request.headers.get('content-type') ?? '';
+  const multipart = incomingType.startsWith('multipart/form-data');
+  const body = hasBody ? (multipart ? await request.arrayBuffer() : await request.text()) : undefined;
   const call = () => fetch(`${API_BASE_URL}/api/v1/${rel}${request.nextUrl.search}`, {
     method: request.method,
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(hasBody ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(hasBody ? { 'Content-Type': multipart ? incomingType : 'application/json' } : {}) },
     body,
     cache: 'no-store'
   });

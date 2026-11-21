@@ -28,9 +28,11 @@ export interface EditorForm {
   districtId: string;
   thanaId: string;
   village: string;
+  coverMediaId: string;
+  coverUrl: string;
 }
 
 export const emptyForm = (): EditorForm => ({
   postTypeId: '', subCategoryId: '', title: '', excerpt: '', bodyHtml: '', tags: [], audience: 'all', isTrueStory: false, isTranslation: false,
-  originalityConfirmed: false, bodyFont: 'tiro', bodySize: 18, poemMode: false, articleTheme: '', locationOn: false, districtId: '', thanaId: '', village: ''
+  originalityConfirmed: false, bodyFont: 'tiro', bodySize: 18, poemMode: false, articleTheme: '', locationOn: false, districtId: '', thanaId: '', village: '', coverMediaId: '', coverUrl: ''
 });

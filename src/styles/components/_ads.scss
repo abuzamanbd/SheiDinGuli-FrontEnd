@@ -27,3 +27,12 @@
 }
 
 .l-ad-row { padding-top: 20px; }
+
+// A live ad: no placeholder frame.
+.c-ad--live {
+  display: block; position: relative; min-height: 0; padding: 0; border: 0; background: none; text-align: center;
+  a { display: block; } img { max-width: 100%; height: auto; border-radius: 10px; }
+  .c-ad__tag { display: block; margin-top: 2px; font-size: 10px; letter-spacing: .08em; color: var(--color-text-muted); }
+}
+.c-ad--desktop { @media (max-width: 899px) { display: none; } }
+.c-ad--mobile { @media (min-width: 900px) { display: none; } }

@@ -12,6 +12,8 @@ import type { EditorOptions, PostForEditor } from '@/lib/posts/api';
 import { AUDIENCE_OPTIONS, emptyForm, type EditorForm } from '@/lib/posts/mapping';
 import { Icon } from '../Icon';
 import { RichEditor, countWords } from './RichEditor';
+import { uploadImage } from '@/lib/upload';
+import { SeriesPicker } from './SeriesPicker';
 
 const AUTOSAVE_MS = 30_000;
 const MIN_WORDS = (isPoem: boolean) => (isPoem ? 10 : 50);
@@ -23,7 +25,7 @@ function toForm(p: PostForEditor, opts: EditorOptions): EditorForm {
     audience: p.audience ?? 'all', isTrueStory: p.isTrueStory, isTranslation: p.isTranslation, originalityConfirmed: p.originalityConfirmed,
     bodyFont: (BODY_FONTS.some((f) => f.id === p.bodyFont) ? p.bodyFont : 'tiro') as BodyFontId, bodySize: p.bodySize ?? 18, poemMode: p.poemMode,
     articleTheme: (ARTICLE_THEMES.some((t) => t.key === p.articleTheme) ? p.articleTheme : '') as ArticleThemeKey | '',
-    locationOn: !!(p.locationDistrictId || p.locationVillage), districtId: p.locationDistrictId ?? '', thanaId: p.locationThanaId ?? '', village: p.locationVillage ?? ''
+    locationOn: !!(p.locationDistrictId || p.locationVillage), districtId: p.locationDistrictId ?? '', thanaId: p.locationThanaId ?? '', village: p.locationVillage ?? '', coverMediaId: p.coverMediaId ?? '', coverUrl: p.coverUrl ?? ''
   };
 }
 
@@ -91,7 +93,8 @@ export function PostEditor({ postId }: { postId?: string }) {
     title: f.title, excerpt: f.excerpt || null, bodyHtml: f.bodyHtml, tags: f.tags,
     audience: f.audience, isTrueStory: f.isTrueStory, isTranslation: f.isTranslation, originalityConfirmed: f.originalityConfirmed,
     bodyFont: f.bodyFont, bodySize: f.bodySize, poemMode: f.poemMode, articleTheme: f.articleTheme || null,
-    locationDistrictId: f.locationOn ? f.districtId || null : null, locationThanaId: f.locationOn ? f.thanaId || null : null, locationVillage: f.locationOn ? f.village || null : null
+    locationDistrictId: f.locationOn ? f.districtId || null : null, locationThanaId: f.locationOn ? f.thanaId || null : null, locationVillage: f.locationOn ? f.village || null : null,
+    coverMediaId: f.coverMediaId || null
   });
 
   /** Saves the draft. Returns the post id, or null when it could not be saved. */
@@ -192,6 +195,26 @@ export function PostEditor({ postId }: { postId?: string }) {
             <label htmlFor="ed-sub">সংক্ষিপ্ত ভূমিকা</label>
             <input id="ed-sub" className="c-input" maxLength={600} disabled={locked} value={form.excerpt} placeholder="এক-দুই লাইনে লেখাটির পরিচয় (তালিকা ও শেয়ারে দেখাবে)" onChange={(e) => set({ excerpt: e.target.value })} />
           </div>
+
+          <div className="p-write__cover">
+            <label>কভার ছবি (ঐচ্ছিক)</label>
+            {form.coverUrl ? (
+              <div className="p-write__cover-box">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={form.coverUrl} alt="কভার" />
+                {!locked && <button type="button" className="c-btn c-btn--ghost" onClick={() => set({ coverMediaId: '', coverUrl: '' })}>সরিয়ে দিন</button>}
+              </div>
+            ) : !locked && (
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async (e) => {
+                const file = e.target.files?.[0]; e.target.value = '';
+                if (!file) return;
+                const r = await uploadImage(file, { maxSide: 1600 });
+                if (r.ok && r.data) set({ coverMediaId: r.data.id, coverUrl: r.data.url }); else window.alert(r.message ?? 'ছবি আপলোড করা যায়নি।');
+              }} />
+            )}
+          </div>
+
+          {id ? <SeriesPicker postId={id} disabled={locked} /> : <p className="c-field__hint">ধারাবাহিকে যোগ করতে আগে একবার খসড়া সংরক্ষণ করুন।</p>}
 
           <RichEditor
             initialHtml={form.bodyHtml} editable={!locked}

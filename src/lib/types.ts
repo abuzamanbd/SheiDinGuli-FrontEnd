@@ -31,6 +31,7 @@ export interface PostFullData extends PostCardData {
   featured?: boolean;
   /** False when the author turned comments off. */
   commentsEnabled?: boolean;
+  commentCount?: number;
   prev?: { title: string; slug: string };
   next?: { title: string; slug: string };
 }
@@ -48,6 +49,9 @@ export interface AuthorData {
   verified: boolean;
   topics: string[];
   counts: { total: number; story: number; poem: number; memory: number };
+  /** How many readers follow this author (real authors only). */
+  followers?: number;
+  avatarUrl?: string;
 }
 
 export type ArticleThemeKey = 'classic' | 'modern' | 'poetry' | 'nostalgia' | 'night';
@@ -64,7 +68,11 @@ export interface ArticleThemeInfo {
 export interface MenuLink {
   label: string;
   href: string;
+  newTab?: boolean;
 }
+
+/** Extra <a> attributes for a menu link that should open in a new tab. */
+export const tabProps = (l: { newTab?: boolean }) => (l.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 export interface MegaFeaturedItem {
   title: string;
@@ -78,6 +86,7 @@ export interface MenuNode {
   id: string;
   label: string;
   href: string;
+  newTab?: boolean;
   type: 'link' | 'mega' | 'dropdown';
   isActive?: boolean;
   /** type 'dropdown' */

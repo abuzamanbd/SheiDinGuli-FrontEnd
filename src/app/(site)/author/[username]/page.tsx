@@ -18,7 +18,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ usernam
       <div className="p-author__cover" data-section="author.cover" />
       <div className="l-wrap p-author__main">
         <section className="p-author__head" data-section="author.head">
-          <Avatar name={author.name} size="lg" />
+          <Avatar name={author.name} size="lg" src={author.avatarUrl} />
           <div className="p-author__info">
             <div className="p-author__name-row">
               <h1 className="p-author__name">{author.name}</h1>
@@ -28,7 +28,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ usernam
             <span className="p-author__handle">@{author.username}</span>
             <p className="p-author__bio">{author.bio}</p>
           </div>
-          <div className="p-author__actions"><FollowButton username={author.username} /></div>
+          <div className="p-author__actions"><FollowButton username={author.username} initialFollowers={author.followers} /></div>
           <div className="p-author__counts">
             <span><b>{toBn(author.counts.total)}</b> লেখা</span>
             <span><b>{toBn(author.counts.story)}</b> গল্প</span>

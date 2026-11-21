@@ -5,10 +5,10 @@ import { Icon } from '../Icon';
 
 export const kindClass = (kind: string) => `is-${kind}`;
 
-export function Avatar({ name, size }: { name: string; size?: 'md' | 'lg' }) {
+export function Avatar({ name, size, src }: { name: string; size?: 'md' | 'lg'; src?: string | null }) {
   return (
     <span className={`c-avatar${size ? ` c-avatar--${size}` : ''}`}>
-      <span className="c-avatar__inner">{initialOf(name)}</span>
+      <span className="c-avatar__inner">{src ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" className="c-avatar__img" /> : initialOf(name)}</span>
     </span>
   );
 }

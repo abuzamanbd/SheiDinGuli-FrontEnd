@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { bff } from '@/lib/bff';
 import { toBn } from '@/lib/bn';
-import { GEO_BD } from '@/lib/geo-bd';
 import { AddressFields, PersonalFields, emptyProfile, toPayload, type ProfileValues } from '../auth/OnboardingModal';
 import { Icon } from '../Icon';
+import { AvatarUploader } from './AvatarUploader';
 
 type Tab = 'personal' | 'profile' | 'security' | 'notify';
 interface Pref { email: boolean; sms: boolean }
@@ -16,7 +16,7 @@ interface Pref { email: boolean; sms: boolean }
 interface Settings {
   firstName: string; lastName: string; username: string; nickname: string | null; identityLabel: string | null; website: string | null; topics: string[];
   bio: string | null; email: string | null; emailVerified: boolean; mobile: string | null; mobileVerified: boolean; dateOfBirth: string | null; gender: string | null;
-  division: string | null; district: string | null; thana: string | null; village: string | null; hometownVisibility: string; hasPassword: boolean;
+  country?: string | null; division: string | null; district: string | null; thana: string | null; village: string | null; hometownVisibility: string; hasPassword: boolean;
   notificationPrefs: Record<string, Pref>;
 }
 
@@ -34,14 +34,11 @@ const NOTIFY: [string, string, string][] = [
 function toValues(p: Settings): ProfileValues {
   const base = emptyProfile();
   const [y, m, d] = (p.dateOfBirth ?? '').split('-');
-  const division = p.division && GEO_BD[p.division] ? p.division : base.division;
-  const district = p.district && GEO_BD[division]?.[p.district] ? p.district : Object.keys(GEO_BD[division])[0];
-  const thana = p.thana && GEO_BD[division][district].includes(p.thana) ? p.thana : GEO_BD[division][district][0];
   const vis = p.hometownVisibility === 'division' || p.hometownVisibility === 'hidden' ? p.hometownVisibility : 'district';
   return {
     day: d ? String(+d) : '', month: m ? String(+m) : '', year: y ?? '',
-    phone: (p.mobile ?? '').replace(/^\+?880/, ''), gender: p.gender ?? '',
-    division, district, thana, village: p.village ?? '', visibility: vis
+    phone: (p.mobile ?? '').replace(/^\+?(880|91)/, ''), dial: (p.mobile ?? '').startsWith('+91') ? '91' : '880', gender: p.gender ?? '',
+    country: p.country || base.country, division: p.division ?? '', district: p.district ?? '', thana: p.thana ?? '', village: p.village ?? '', visibility: vis
   };
 }
 
@@ -172,6 +169,7 @@ export function ProfileSettings({ displayName, username, startTab = 'personal' }
         {s && tab === 'profile' && (
           <section className="p-profile__card">
             <h2>পাবলিক প্রোফাইল</h2>
+            <AvatarUploader name={displayName} username={s.username} />
             <div className="p-profile__row">
               <div className="c-ob__group"><label htmlFor="pf-nick" className="c-ob__legend">প্রদর্শিত নাম</label><input id="pf-nick" className="c-input" maxLength={40} placeholder={`${s.firstName} ${s.lastName}`.trim()} value={nick} onChange={(e) => { setMsg(null); setNick(e.target.value); }} /><span className="c-ob__hint">ফাঁকা রাখলে আপনার পুরো নাম দেখাবে।</span></div>
               <div className="c-ob__group"><label htmlFor="pf-user" className="c-ob__legend">ইউজারনেম</label><input id="pf-user" className="c-input" value={`@${s.username}`} readOnly aria-readonly="true" /><span className="c-ob__hint">ইউজারনেম বদলানোর সুবিধা শীঘ্রই আসছে।</span></div>

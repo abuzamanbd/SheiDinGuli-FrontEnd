@@ -13,6 +13,13 @@ import { SiteSettingsPanel } from './SiteSettingsPanel';
 import { PublishedPosts } from './PublishedPosts';
 import { HeldComments } from '../social/HeldComments';
 import { AccessPanel } from './AccessPanel';
+import { CategoriesPanel } from './CategoriesPanel';
+import { PolicyPanel } from './PolicyPanel';
+import { PagesPanel } from './PagesPanel';
+import { ReportsPanel } from './ReportsPanel';
+import { AdsPanel } from './AdsPanel';
+import { AuthorsPanel } from './AuthorsPanel';
+import { GeoPanel } from './GeoPanel';
 import { NotificationBell } from '../notifications/NotificationBell';
 
 interface Props { roleId: AdminRoleId; displayName: string; username: string }
@@ -26,15 +33,15 @@ const ROLES: Record<AdminRoleId, { label: string; color: string; desc: string }>
   other: { label: 'অ্যাডমিন', color: '#5E6A66', desc: 'আপনার ভূমিকার জন্য নির্ধারিত কাজগুলো এখানে দেখা যাবে।' }
 };
 
-type MenuKey = 'dash' | 'queue' | 'flag' | 'posts' | 'authors' | 'cat' | 'words' | 'home' | 'users' | 'report' | 'gear';
+type MenuKey = 'dash' | 'queue' | 'flag' | 'posts' | 'authors' | 'cat' | 'words' | 'home' | 'users' | 'report' | 'gear' | 'pages' | 'ads' | 'geo';
 const MENU: Record<MenuKey, [string, IconName]> = {
   dash: ['ড্যাশবোর্ড', 'grid'], queue: ['পর্যালোচনা সারি', 'list'], flag: ['চিহ্নিত লেখা', 'flag'], posts: ['সব লেখা', 'book'],
   authors: ['লেখক', 'user'], cat: ['ধরন ও উপধরন', 'grid'], words: ['নীতিমালা শব্দ তালিকা', 'list'], home: ['হোমপেজ সাজানো', 'home'],
-  users: ['অ্যাডমিন ও ভূমিকা', 'users'], report: ['অভিযোগ ও মন্তব্য', 'info'], gear: ['সেটিংস', 'palette']
+  users: ['অ্যাডমিন ও ভূমিকা', 'users'], pages: ['স্থির পাতা', 'book'], ads: ['বিজ্ঞাপন', 'grid'], geo: ['স্থান তালিকা', 'home'], report: ['অভিযোগ ও মন্তব্য', 'info'], gear: ['সেটিংস', 'palette']
 };
 const MENU_BY_ROLE: Record<AdminRoleId, MenuKey[]> = {
-  super: ['dash', 'queue', 'flag', 'posts', 'authors', 'cat', 'words', 'home', 'users', 'report', 'gear'],
-  content: ['dash', 'posts', 'cat', 'home', 'authors', 'report', 'gear'],
+  super: ['dash', 'queue', 'flag', 'posts', 'authors', 'cat', 'words', 'home', 'pages', 'ads', 'geo', 'users', 'report', 'gear'],
+  content: ['dash', 'posts', 'cat', 'home', 'pages', 'authors', 'report', 'gear'],
   editor: ['dash', 'queue', 'flag', 'posts', 'authors'],
   reviewer: ['dash', 'queue'],
   policy: ['dash', 'flag', 'words', 'report'],
@@ -44,6 +51,13 @@ const MENU_BY_ROLE: Record<AdminRoleId, MenuKey[]> = {
 const CAN_UNPUBLISH: AdminRoleId[] = ['super', 'editor'];
 /** Roles holding menus.manage and settings.manage. */
 const CAN_SETTINGS: AdminRoleId[] = ['super', 'content'];
+/** Roles holding categories.manage / policy.manage. */
+const CAN_CATS: AdminRoleId[] = ['super', 'content'];
+const CAN_POLICY: AdminRoleId[] = ['super', 'policy'];
+/** Roles holding ads.manage. */
+const CAN_ADS: AdminRoleId[] = ['super'];
+/** Roles holding users.read. */
+const CAN_AUTHORS: AdminRoleId[] = ['super', 'content', 'editor'];
 const CAN_REVIEW: AdminRoleId[] = ['super', 'editor', 'reviewer', 'policy'];
 const TABS: [QueueName, string][] = [['Pending', 'নতুন'], ['Flagged', 'চিহ্নিত'], ['Escalated', 'উচ্চ পর্যায়ে'], ['ReReview', 'পুনরায় যাচাই']];
 const greeting = (h: number) => (h < 5 ? 'শুভ রাত্রি' : h < 12 ? 'শুভ সকাল' : h < 15 ? 'শুভ দুপুর' : h < 18 ? 'শুভ বিকাল' : h < 20 ? 'শুভ সন্ধ্যা' : 'শুভ রাত্রি');
@@ -57,7 +71,8 @@ export function AdminDashboard({ roleId, displayName, username }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(canReview);
   const [openTask, setOpenTask] = useState<string | null>(null);
-  const [view, setView] = useState<'dash' | 'users' | 'comments' | 'posts' | 'settings'>('dash');
+  const [view, setView] = useState<'dash' | 'users' | 'comments' | 'posts' | 'settings' | 'cats' | 'words' | 'pages' | 'ads' | 'authors' | 'geo'>('dash');
+  const [settingsStart, setSettingsStart] = useState<'menu' | 'home'>('menu');
   const [now, setNow] = useState<{ greet: string; date: string } | null>(null);
 
   useEffect(() => {
@@ -92,10 +107,11 @@ export function AdminDashboard({ roleId, displayName, username }: Props) {
 
   async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/'); router.refresh(); }
   const menu = MENU_BY_ROLE[roleId];
-  const soon = (k: MenuKey) => !['dash', 'queue', 'flag', 'users'].includes(k) && !(k === 'report' && canReview) && !(k === 'posts' && CAN_UNPUBLISH.includes(roleId)) && !(k === 'gear' && CAN_SETTINGS.includes(roleId));
-  const activeKey: MenuKey = view === 'users' ? 'users' : view === 'comments' ? 'report' : view === 'posts' ? 'posts' : view === 'settings' ? 'gear' : 'dash';
+  const soon = (k: MenuKey) => !['dash', 'queue', 'flag', 'users'].includes(k) && !(k === 'report' && canReview) && !(k === 'posts' && CAN_UNPUBLISH.includes(roleId)) && !(k === 'gear' && CAN_SETTINGS.includes(roleId)) && !(k === 'home' && CAN_SETTINGS.includes(roleId)) && !(k === 'authors' && CAN_AUTHORS.includes(roleId)) && !(k === 'ads' && CAN_ADS.includes(roleId)) && !(k === 'geo' && CAN_ADS.includes(roleId)) && !(k === 'pages' && CAN_CATS.includes(roleId)) && !(k === 'cat' && CAN_CATS.includes(roleId)) && !(k === 'words' && CAN_POLICY.includes(roleId));
+  const activeKey: MenuKey = view === 'users' ? 'users' : view === 'comments' ? 'report' : view === 'posts' ? 'posts' : view === 'settings' ? 'gear' : view === 'cats' ? 'cat' : view === 'words' ? 'words' : view === 'pages' ? 'pages' : view === 'ads' ? 'ads' : view === 'authors' ? 'authors' : view === 'geo' ? 'geo' : 'dash';
   const goMenu = (k: MenuKey) => {
-    setView(k === 'users' ? 'users' : k === 'report' ? 'comments' : k === 'posts' ? 'posts' : k === 'gear' ? 'settings' : 'dash');
+    if (k === 'home') setSettingsStart('home'); else if (k === 'gear') setSettingsStart('menu');
+    setView(k === 'users' ? 'users' : k === 'report' ? 'comments' : k === 'posts' ? 'posts' : k === 'gear' || k === 'home' ? 'settings' : k === 'cat' ? 'cats' : k === 'words' ? 'words' : k === 'pages' ? 'pages' : k === 'ads' ? 'ads' : k === 'authors' ? 'authors' : k === 'geo' ? 'geo' : 'dash');
     if (k === 'queue') setTab('Pending');
     if (k === 'flag') setTab('Flagged');
   };
@@ -136,7 +152,7 @@ export function AdminDashboard({ roleId, displayName, username }: Props) {
             {now && <span className="p-admin__date">{now.date}</span>}
           </div>
 
-          {view === 'users' ? <AccessPanel selfUsername={username} /> : view === 'comments' ? <HeldComments /> : view === 'posts' ? <PublishedPosts /> : view === 'settings' ? <SiteSettingsPanel /> : <>
+          {view === 'users' ? <AccessPanel selfUsername={username} /> : view === 'comments' ? <><ReportsPanel /><HeldComments /></> : view === 'pages' ? <PagesPanel /> : view === 'ads' ? <AdsPanel /> : view === 'authors' ? <AuthorsPanel /> : view === 'geo' ? <GeoPanel /> : view === 'posts' ? <PublishedPosts /> : view === 'settings' ? <SiteSettingsPanel key={settingsStart} start={settingsStart} /> : view === 'cats' ? <CategoriesPanel /> : view === 'words' ? <PolicyPanel /> : <>
           <div className="p-admin__stats">
             {stats.map((s) => (
               <div key={s.label} className={`p-admin__stat is-${s.tone}`}>

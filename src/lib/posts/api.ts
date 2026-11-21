@@ -25,4 +25,5 @@ export interface PostForEditor {
   originalityConfirmed: boolean; bodyFont: string | null; bodySize: number | null; poemMode: boolean; articleTheme: string | null;
   locationDistrictId: string | null; locationThanaId: string | null; locationVillage: string | null;
   feedback: { decision: string; reason: string | null; comment: string | null; reviewerName: string | null; at: string } | null; updatedAtUtc: string;
+  coverMediaId?: string | null; coverUrl?: string | null;
 }
