@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
 import { ProfileSettings } from '@/components/profile/ProfileSettings';
 
-export const metadata = { title: 'ব্যক্তিগত তথ্য ও সেটিংস — গল্পকথা' };
+export const metadata = { title: 'ব্যক্তিগত তথ্য ও সেটিংস — মুক্ত অক্ষর' };
 
 export default async function ProfileSettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const user = await getSession();

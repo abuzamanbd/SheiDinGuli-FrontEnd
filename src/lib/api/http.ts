@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { API_BASE_URL } from '@/lib/auth/config';
 import { formatDateBn } from '@/lib/bn';
 import type { ArticleThemeKey, AuthorData, HomeConfig, MenuLink, MenuNode, PostCardData, PostFullData, PostKind, SectionConfig, SectionSource } from '@/lib/types';
+import type { RateCard } from '../advertiser';
 
 /** Shapes of GET /api/v1/authors/{username}. */
 interface ApiAuthor {
@@ -191,6 +192,11 @@ export interface StaticPageData { slug: string; title: string; bodyHtml: string 
 /** An admin-written page (about, terms...). Null when it does not exist or is hidden. */
 export async function getStaticPageFromApi(slug: string): Promise<StaticPageData | null> {
   return getJson<StaticPageData>(`public/pages/${encodeURIComponent(slug)}`, 60);
+}
+
+/** What each ad place costs per day (null price = by quotation). */
+export async function getRateCardFromApi(): Promise<RateCard | null> {
+  return getJson<RateCard>('public/ads/ratecard', 300);
 }
 
 export interface SeriesPost { slug: string; title: string; order: number; publishedAtUtc: string }

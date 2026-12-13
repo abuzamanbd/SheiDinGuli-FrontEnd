@@ -15,7 +15,7 @@
     @include down($bp-md) { position: static; width: 100%; height: auto; }
   }
   &__brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; color: #fff; b { display: block; font-family: var(--font-heading); font-weight: 400; font-size: 22px; line-height: 1.1; } small { color: #9fb8ad; font-size: 12px; } &:hover { color: #fff; } }
-  &__logo { width: 38px; height: 38px; border-radius: 12px; background: var(--color-accent-bright); display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+  &__logo { width: 44px; height: 38px; border-radius: 12px; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
   &__role { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / 7%); > span:first-child { width: 8px; height: 34px; border-radius: 4px; } small { display: block; font-size: 12px; color: #9fb8ad; } b { color: #fff; } }
   &__nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
   &__side-foot { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 10%); }

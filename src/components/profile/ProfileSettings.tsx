@@ -27,7 +27,7 @@ const NOTIFY: [string, string, string][] = [
   ['changes', 'সংশোধন চাওয়া হলে', 'সম্পাদকের মন্তব্যসহ'],
   ['featured', 'সম্পাদকের পছন্দে নির্বাচিত হলে', ''],
   ['weekly', 'সাপ্তাহিক পাঠের সারসংক্ষেপ', 'প্রতি শুক্রবার'],
-  ['news', 'গল্পকথার খবর ও আয়োজন', 'লেখা প্রতিযোগিতা, কর্মশালা']
+  ['news', 'মুক্ত অক্ষরের খবর ও আয়োজন', 'লেখা প্রতিযোগিতা, কর্মশালা']
 ];
 
 /** Turns what the API stores back into the form values (mobile without +880, date split in three). */

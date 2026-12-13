@@ -8,6 +8,7 @@ import { timeAgoBn, toBn, formatCount } from '@/lib/bn';
 import { STATUS_LABEL, type Dashboard, type PostsPage } from '@/lib/posts/api';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { Icon } from '../Icon';
+import { BrandMark } from '../BrandMark';
 
 const FILTERS: [string, string][] = [['', 'সব'], ['published', 'প্রকাশিত'], ['review', 'পর্যালোচনায়'], ['changes', 'সংশোধন'], ['draft', 'খসড়া']];
 
@@ -33,7 +34,7 @@ export function AuthorPanel({ displayName, username, staff }: { displayName: str
   return (
     <div className="p-panel">
       <aside className="p-panel__side" aria-label="লেখক মেনু">
-        <Link href="/" className="p-panel__brand"><span className="p-panel__logo"><Icon name="feather" width={18} height={18} /></span><span><b>গল্পকথা</b><small>লেখক প্যানেল</small></span></Link>
+        <Link href="/" className="p-panel__brand"><span className="p-panel__logo"><BrandMark height={24} /></span><span><b>মুক্ত অক্ষর</b><small>লেখক প্যানেল</small></span></Link>
         <Link href="/write" className="c-btn"><Icon name="plus" width={18} height={18} />নতুন লেখা</Link>
         <nav className="p-panel__nav">
           <span className="p-panel__link is-on" aria-current="page"><Icon name="grid" width={19} height={19} />ড্যাশবোর্ড</span>

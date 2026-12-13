@@ -1,10 +1,12 @@
 import { notFound } from 'next/navigation';
 import { getStaticPageFromApi } from '@/lib/api/http';
+import { pageMetadata, plain } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await getStaticPageFromApi(safe(slug));
-  return { title: p ? `${p.title} — গল্পকথা` : 'পাতা — গল্পকথা' };
+  if (!p) return { title: 'পাতা — মুক্ত অক্ষর', robots: { index: false } };
+  return pageMetadata({ title: `${p.title} — মুক্ত অক্ষর`, description: plain(p.bodyHtml), path: `/page/${encodeURIComponent(safe(slug))}` });
 }
 
 function safe(s: string) { try { return decodeURIComponent(s); } catch { return s; } }

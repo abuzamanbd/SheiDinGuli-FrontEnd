@@ -9,9 +9,9 @@ const SIZES: Record<Shape, string> = { banner: '৭২৮ × ৯০', box: '৩�
 
 /** The ids pages use for a place on the page -> the slot keys the admin panel assigns ads to. */
 const SLOT_KEY: Record<string, string> = {
-  'home.ad.top': 'home_top_banner', 'home.sidebar.ad': 'home_sidebar',
+  'home.ad.top': 'home_top_banner', 'home.sidebar.ad': 'home_sidebar', 'home.mid': 'home_mid_banner', 'home.bottom': 'home_bottom_banner',
   'category.top': 'category_top_banner',
-  'post.top': 'post_top_banner', 'post.inarticle': 'post_in_article', 'post.bottom': 'post_bottom',
+  'post.top': 'post_top_banner', 'post.inarticle': 'post_in_article', 'post.bottom': 'post_bottom', 'post.side': 'post_sidebar',
   'author.top': 'author_top_banner', 'author.side': 'author_sidebar', 'author.between': 'author_between_posts'
 };
 

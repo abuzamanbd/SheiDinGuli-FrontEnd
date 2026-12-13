@@ -37,6 +37,8 @@ export async function Home({ layout: forced }: { layout?: HomeLayoutKey }) {
     <TopPosts sectionKey={topSec.key} title={topSec.title ?? 'শীর্ষ লেখা'} byPeriod={byPeriod} defaultPeriod={topSource.period} metric={topSource.metric} linkLabel={topSec.linkLabel} linkHref={topSec.linkHref} light={light} />
   );
   const adTop = sec('home.ad.top') && <div className="l-wrap l-ad-row"><AdSlot slot="home.ad.top" shape="banner" /></div>;
+  const midAd = <div className="l-wrap l-ad-row"><AdSlot slot="home.mid" shape="banner" /></div>;
+  const bottomAd = <div className="l-wrap l-ad-row"><AdSlot slot="home.bottom" shape="banner" /></div>;
   const head = (s: SectionConfig | undefined, onDark = false) => s && <SectionHead eyebrow={s.subtitle} title={s.title} linkLabel={s.linkLabel} linkHref={s.linkHref} onDark={onDark} />;
 
   const storiesSec = sec('home.stories');
@@ -92,6 +94,7 @@ export async function Home({ layout: forced }: { layout?: HomeLayoutKey }) {
         </div>
         {sec('home.categories') && <CategoryTiles sectionKey="home.categories" />}
         {storiesBlock}
+        {midAd}
         {poemsBlock}
         <div className="l-wrap s-block">
           <div className="l-with-sidebar">
@@ -99,6 +102,7 @@ export async function Home({ layout: forced }: { layout?: HomeLayoutKey }) {
             <aside className="l-with-sidebar__side">{sidebar}</aside>
           </div>
         </div>
+        {bottomAd}
       </div>
     );
   }
@@ -112,6 +116,7 @@ export async function Home({ layout: forced }: { layout?: HomeLayoutKey }) {
         {top(false)}
       </div>
       {storiesBlock}
+      {midAd}
       {poemsBlock}
       <div className="l-wrap s-block">
         <div className="l-with-sidebar">
@@ -119,6 +124,7 @@ export async function Home({ layout: forced }: { layout?: HomeLayoutKey }) {
           <aside className="l-with-sidebar__side">{sidebar}</aside>
         </div>
       </div>
+      {bottomAd}
       {authorsSec && (
         <section className="l-wrap s-block" data-section={authorsSec.key}>
           {head(authorsSec)}

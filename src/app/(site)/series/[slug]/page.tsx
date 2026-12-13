@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSeriesFromApi } from '@/lib/api/http';
 import { formatDateBn, toBn } from '@/lib/bn';
+import { pageMetadata, plain } from '@/lib/seo';
 
 function safe(s: string) { try { return decodeURIComponent(s); } catch { return s; } }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const s = await getSeriesFromApi(safe((await params).slug));
-  return { title: s ? `${s.title} — গল্পকথা` : 'ধারাবাহিক — গল্পকথা' };
+  if (!s) return { title: 'ধারাবাহিক — মুক্ত অক্ষর', robots: { index: false } };
+  return pageMetadata({ title: `${s.title} — ধারাবাহিক | মুক্ত অক্ষর`, description: plain(s.description) || `${s.authorName}-এর ধারাবাহিক ${s.title}।`, path: `/series/${encodeURIComponent(s.slug)}` });
 }
 
 /** All posts of a series in reading order. */

@@ -72,7 +72,7 @@ const THEME_FOR_KIND: Record<PostKind, PostFullData['articleTheme']> = {
 const authors: AuthorData[] = [
   { username: 'tanjila_r', name: 'তানজিলা রহমান', roleLabel: 'গল্পকার', verified: true, location: 'ঢাকা, বাংলাদেশ', favouriteKinds: 'ছোটগল্প, স্মৃতিকথা', website: 'tanjila.example.com', joinedLabel: 'যোগ দিয়েছেন জানুয়ারি ২০২৫',
     bio: 'নদী, বর্ষা আর ফেলে আসা গ্রামের গল্প লিখি। দিনে স্কুলে পড়াই, রাতে গল্পের চরিত্রদের সঙ্গে কথা বলি।',
-    longBio: 'জন্ম কুষ্টিয়ার এক নদীপাড়ের গ্রামে। ছোটবেলায় দাদির মুখে শোনা গল্পগুলোই লেখার প্রথম প্রেরণা। ২০২৫ সাল থেকে গল্পকথায় নিয়মিত লিখছি।',
+    longBio: 'জন্ম কুষ্টিয়ার এক নদীপাড়ের গ্রামে। ছোটবেলায় দাদির মুখে শোনা গল্পগুলোই লেখার প্রথম প্রেরণা। ২০২৫ সাল থেকে মুক্ত অক্ষরয় নিয়মিত লিখছি।',
     topics: ['নদী', 'বর্ষা', 'গ্রামবাংলা', 'পরিবার', 'রহস্য'], counts: { total: 4, story: 2, poem: 1, memory: 1 } },
   { username: 'mahmud_h', name: 'মাহমুদ হাসান', roleLabel: 'কবি', verified: true, bio: 'ছন্দে ও অছন্দে জীবনের কথা বলি।', joinedLabel: 'যোগ দিয়েছেন মার্চ ২০২৫', topics: ['জীবন', 'মা'], counts: { total: 1, story: 0, poem: 1, memory: 0 } },
   { username: 'farhana_y', name: 'ফারহানা ইয়াসমিন', roleLabel: 'স্মৃতিকথা লেখক', verified: false, bio: 'ফেলে আসা দিনের গল্প লিখি।', joinedLabel: 'যোগ দিয়েছেন মে ২০২৫', topics: ['গ্রাম', 'শৈশব'], counts: { total: 1, story: 0, poem: 0, memory: 1 } },
@@ -81,7 +81,7 @@ const authors: AuthorData[] = [
 ];
 
 const settings: SiteSettings = {
-  siteNameFirst: 'গল্প', siteNameAccent: 'কথা', tagline: 'বাংলায় লিখুন, বাংলায় পড়ুন', logoAlt: 'গল্পকথা',
+  siteNameFirst: 'মুক্ত ', siteNameAccent: 'অক্ষর', tagline: 'মুক্ত মনে, মুক্ত অক্ষরে, লিখুন প্রাণ খুলে', logoAlt: 'মুক্ত অক্ষর',
   homeLayout: 'magazine',
   topBarEnabled: true,
   topBarLinks: [{ label: 'লেখার নির্দেশিকা', href: '/page/writing-guide' }, { label: 'সহায়তা', href: '/page/help' }],
@@ -91,7 +91,7 @@ const settings: SiteSettings = {
     { heading: 'প্ল্যাটফর্ম', links: [{ label: 'আমাদের সম্পর্কে', href: '/page/about' }, { label: 'প্রকাশনা নীতিমালা', href: '/page/policy' }, { label: 'গোপনীয়তা নীতি', href: '/page/privacy' }] },
     { heading: 'সহায়তা', links: [{ label: 'প্রশ্নোত্তর', href: '/page/faq' }, { label: 'যোগাযোগ', href: '/page/contact' }, { label: 'অভিযোগ জানান', href: '/page/report' }] }
   ],
-  copyright: '© ২০২৬ গল্পকথা। সর্বস্বত্ব সংরক্ষিত।',
+  copyright: '© ২০২৬ মুক্ত অক্ষর। সর্বস্বত্ব সংরক্ষিত।',
   footerNote: 'মোবাইল অ্যাপ শীঘ্রই আসছে',
   defaultThemeId: 'default'
 };
@@ -128,7 +128,7 @@ const menu: MenuNode[] = [
       { title: 'প্রথম ঘুড়ি কাটার দিন', sub: 'সাকিব হোসেন', href: '/post/prothom-ghuri-katar-din', shape: 'square', kind: 'memory' },
       { title: 'স্কুলের টিফিন বাক্স', sub: 'রুমানা চৌধুরী', href: '/post/schooler-tiffin-baksho', shape: 'square', kind: 'memory' }] } } },
   { id: 'lekhok', label: 'লেখকগণ', href: '/author/tanjila_r', type: 'mega', mega: {
-    tone: 'neutral', title: 'লেখকগণ', description: 'যাঁদের কলমে প্রাণ পায় গল্পকথা — তাঁদের সঙ্গে পরিচিত হোন।', ctaLabel: 'সব লেখক',
+    tone: 'neutral', title: 'লেখকগণ', description: 'যাঁদের কলমে প্রাণ পায় মুক্ত অক্ষর — তাঁদের সঙ্গে পরিচিত হোন।', ctaLabel: 'সব লেখক',
     columns: [
       { heading: 'লেখক', links: [L('সব লেখক'), L('নতুন লেখক'), L('মাসের সেরা লেখক'), L('লেখক হোন')] },
       { heading: 'সহায়তা', links: [L('লেখার নির্দেশিকা'), L('প্রকাশনা নীতিমালা'), L('পর্যালোচনা প্রক্রিয়া')] }],

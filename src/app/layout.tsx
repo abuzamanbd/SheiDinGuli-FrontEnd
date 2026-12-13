@@ -7,8 +7,17 @@ import { GOOGLE_FONTS_URL, buildThemeCss } from '@/lib/theme/tokens';
 import { resolveTheme } from '@/lib/theme/presets';
 import { AuthModalProvider } from '@/components/auth/AuthModal';
 import { getSession } from '@/lib/auth/session';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'গল্পকথা — বাংলায় লিখুন, বাংলায় পড়ুন', description: 'গল্প, কবিতা আর শৈশবের স্মৃতির বাংলা প্ল্যাটফর্ম।' };
+const TITLE = 'মুক্ত অক্ষর — মুক্ত মনে, মুক্ত অক্ষরে, লিখুন প্রাণ খুলে';
+const DESC = 'গল্প, কবিতা আর শৈশবের স্মৃতির বাংলা প্ল্যাটফর্ম।';
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESC,
+  openGraph: { title: TITLE, description: DESC, siteName: SITE_NAME, locale: 'bn_BD', type: 'website', images: [{ url: '/brand/og-default.png', width: 1200, height: 630 }] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESC, images: ['/brand/og-default.png'] }
+};
 export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { getCategoryFromApi, getPostsForSourceFromApi } from '@/lib/api/http';
 import { PostCard } from '@/components/cards/Cards';
 import { AdSlot } from '@/components/AdSlot';
+import { pageMetadata, plain } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const cat = await getCategoryFromApi(decodeURIComponent(slug));
-  return { title: cat ? `${cat.name} — গল্পকথা` : 'বিভাগ — গল্পকথা' };
+  if (!cat) return { title: 'বিভাগ — মুক্ত অক্ষর', robots: { index: false } };
+  return pageMetadata({ title: `${cat.name} — মুক্ত অক্ষর`, description: plain(cat.description) || `${cat.name} বিভাগের সব লেখা।`, path: `/category/${encodeURIComponent(cat.slug)}` });
 }
 
 /** Everything published under one category (or one of its subcategories). */

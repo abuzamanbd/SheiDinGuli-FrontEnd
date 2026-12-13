@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { SiteSettings } from '@/lib/types';
-import { Icon } from './Icon';
+import { BrandMark } from './BrandMark';
 
 export function Logo({ settings }: { settings: SiteSettings }) {
   return (
@@ -10,7 +10,7 @@ export function Logo({ settings }: { settings: SiteSettings }) {
         <img className="s-logo__image" src={settings.logoUrl} alt={settings.logoAlt} />
       ) : (
         <>
-          <span className="s-logo__mark"><Icon name="feather" /></span>
+          <BrandMark className="s-logo__mark" height={46} />
           <span className="s-logo__text">
             <span className="s-logo__name">{settings.siteNameFirst}<span className="s-logo__accent">{settings.siteNameAccent}</span></span>
             <span className="s-logo__tagline">{settings.tagline}</span>

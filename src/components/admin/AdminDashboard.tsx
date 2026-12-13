@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { BrandMark } from '../BrandMark';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { bff } from '@/lib/bff';
@@ -20,6 +21,7 @@ import { ReportsPanel } from './ReportsPanel';
 import { AdsPanel } from './AdsPanel';
 import { AuthorsPanel } from './AuthorsPanel';
 import { GeoPanel } from './GeoPanel';
+import { AdSalesPanel } from './AdSalesPanel';
 import { NotificationBell } from '../notifications/NotificationBell';
 
 interface Props { roleId: AdminRoleId; displayName: string; username: string }
@@ -33,14 +35,14 @@ const ROLES: Record<AdminRoleId, { label: string; color: string; desc: string }>
   other: { label: 'অ্যাডমিন', color: '#5E6A66', desc: 'আপনার ভূমিকার জন্য নির্ধারিত কাজগুলো এখানে দেখা যাবে।' }
 };
 
-type MenuKey = 'dash' | 'queue' | 'flag' | 'posts' | 'authors' | 'cat' | 'words' | 'home' | 'users' | 'report' | 'gear' | 'pages' | 'ads' | 'geo';
+type MenuKey = 'dash' | 'queue' | 'flag' | 'posts' | 'authors' | 'cat' | 'words' | 'home' | 'users' | 'report' | 'gear' | 'pages' | 'ads' | 'geo' | 'sales';
 const MENU: Record<MenuKey, [string, IconName]> = {
   dash: ['ড্যাশবোর্ড', 'grid'], queue: ['পর্যালোচনা সারি', 'list'], flag: ['চিহ্নিত লেখা', 'flag'], posts: ['সব লেখা', 'book'],
   authors: ['লেখক', 'user'], cat: ['ধরন ও উপধরন', 'grid'], words: ['নীতিমালা শব্দ তালিকা', 'list'], home: ['হোমপেজ সাজানো', 'home'],
-  users: ['অ্যাডমিন ও ভূমিকা', 'users'], pages: ['স্থির পাতা', 'book'], ads: ['বিজ্ঞাপন', 'grid'], geo: ['স্থান তালিকা', 'home'], report: ['অভিযোগ ও মন্তব্য', 'info'], gear: ['সেটিংস', 'palette']
+  users: ['অ্যাডমিন ও ভূমিকা', 'users'], pages: ['স্থির পাতা', 'book'], ads: ['বিজ্ঞাপন', 'grid'], geo: ['স্থান তালিকা', 'home'], sales: ['বিজ্ঞাপন বিক্রয়', 'grid'], report: ['অভিযোগ ও মন্তব্য', 'info'], gear: ['সেটিংস', 'palette']
 };
 const MENU_BY_ROLE: Record<AdminRoleId, MenuKey[]> = {
-  super: ['dash', 'queue', 'flag', 'posts', 'authors', 'cat', 'words', 'home', 'pages', 'ads', 'geo', 'users', 'report', 'gear'],
+  super: ['dash', 'queue', 'flag', 'posts', 'authors', 'cat', 'words', 'home', 'pages', 'ads', 'sales', 'geo', 'users', 'report', 'gear'],
   content: ['dash', 'posts', 'cat', 'home', 'pages', 'authors', 'report', 'gear'],
   editor: ['dash', 'queue', 'flag', 'posts', 'authors'],
   reviewer: ['dash', 'queue'],
@@ -71,7 +73,7 @@ export function AdminDashboard({ roleId, displayName, username }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(canReview);
   const [openTask, setOpenTask] = useState<string | null>(null);
-  const [view, setView] = useState<'dash' | 'users' | 'comments' | 'posts' | 'settings' | 'cats' | 'words' | 'pages' | 'ads' | 'authors' | 'geo'>('dash');
+  const [view, setView] = useState<'dash' | 'users' | 'comments' | 'posts' | 'settings' | 'cats' | 'words' | 'pages' | 'ads' | 'authors' | 'geo' | 'sales'>('dash');
   const [settingsStart, setSettingsStart] = useState<'menu' | 'home'>('menu');
   const [now, setNow] = useState<{ greet: string; date: string } | null>(null);
 
@@ -107,11 +109,11 @@ export function AdminDashboard({ roleId, displayName, username }: Props) {
 
   async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); router.push('/'); router.refresh(); }
   const menu = MENU_BY_ROLE[roleId];
-  const soon = (k: MenuKey) => !['dash', 'queue', 'flag', 'users'].includes(k) && !(k === 'report' && canReview) && !(k === 'posts' && CAN_UNPUBLISH.includes(roleId)) && !(k === 'gear' && CAN_SETTINGS.includes(roleId)) && !(k === 'home' && CAN_SETTINGS.includes(roleId)) && !(k === 'authors' && CAN_AUTHORS.includes(roleId)) && !(k === 'ads' && CAN_ADS.includes(roleId)) && !(k === 'geo' && CAN_ADS.includes(roleId)) && !(k === 'pages' && CAN_CATS.includes(roleId)) && !(k === 'cat' && CAN_CATS.includes(roleId)) && !(k === 'words' && CAN_POLICY.includes(roleId));
-  const activeKey: MenuKey = view === 'users' ? 'users' : view === 'comments' ? 'report' : view === 'posts' ? 'posts' : view === 'settings' ? 'gear' : view === 'cats' ? 'cat' : view === 'words' ? 'words' : view === 'pages' ? 'pages' : view === 'ads' ? 'ads' : view === 'authors' ? 'authors' : view === 'geo' ? 'geo' : 'dash';
+  const soon = (k: MenuKey) => !['dash', 'queue', 'flag', 'users'].includes(k) && !(k === 'report' && canReview) && !(k === 'posts' && CAN_UNPUBLISH.includes(roleId)) && !(k === 'gear' && CAN_SETTINGS.includes(roleId)) && !(k === 'home' && CAN_SETTINGS.includes(roleId)) && !(k === 'authors' && CAN_AUTHORS.includes(roleId)) && !(k === 'ads' && CAN_ADS.includes(roleId)) && !(k === 'geo' && CAN_ADS.includes(roleId)) && !(k === 'sales' && CAN_ADS.includes(roleId)) && !(k === 'pages' && CAN_CATS.includes(roleId)) && !(k === 'cat' && CAN_CATS.includes(roleId)) && !(k === 'words' && CAN_POLICY.includes(roleId));
+  const activeKey: MenuKey = view === 'users' ? 'users' : view === 'comments' ? 'report' : view === 'posts' ? 'posts' : view === 'settings' ? 'gear' : view === 'cats' ? 'cat' : view === 'words' ? 'words' : view === 'pages' ? 'pages' : view === 'ads' ? 'ads' : view === 'authors' ? 'authors' : view === 'geo' ? 'geo' : view === 'sales' ? 'sales' : 'dash';
   const goMenu = (k: MenuKey) => {
     if (k === 'home') setSettingsStart('home'); else if (k === 'gear') setSettingsStart('menu');
-    setView(k === 'users' ? 'users' : k === 'report' ? 'comments' : k === 'posts' ? 'posts' : k === 'gear' || k === 'home' ? 'settings' : k === 'cat' ? 'cats' : k === 'words' ? 'words' : k === 'pages' ? 'pages' : k === 'ads' ? 'ads' : k === 'authors' ? 'authors' : k === 'geo' ? 'geo' : 'dash');
+    setView(k === 'users' ? 'users' : k === 'report' ? 'comments' : k === 'posts' ? 'posts' : k === 'gear' || k === 'home' ? 'settings' : k === 'cat' ? 'cats' : k === 'words' ? 'words' : k === 'pages' ? 'pages' : k === 'ads' ? 'ads' : k === 'authors' ? 'authors' : k === 'geo' ? 'geo' : k === 'sales' ? 'sales' : 'dash');
     if (k === 'queue') setTab('Pending');
     if (k === 'flag') setTab('Flagged');
   };
@@ -120,8 +122,8 @@ export function AdminDashboard({ roleId, displayName, username }: Props) {
     <div className="p-admin">
       <aside className="p-admin__side" aria-label="অ্যাডমিন মেনু">
         <Link href="/" className="p-admin__brand">
-          <span className="p-admin__logo"><Icon name="feather" width={20} height={20} /></span>
-          <span><b>গল্পকথা</b><small>অ্যাডমিন প্যানেল</small></span>
+          <span className="p-admin__logo"><BrandMark height={26} /></span>
+          <span><b>মুক্ত অক্ষর</b><small>অ্যাডমিন প্যানেল</small></span>
         </Link>
         <div className="p-admin__role"><span style={{ background: role.color }} /><span><small>আপনার ভূমিকা</small><b>{role.label}</b></span></div>
         <nav className="p-admin__nav">
@@ -152,7 +154,7 @@ export function AdminDashboard({ roleId, displayName, username }: Props) {
             {now && <span className="p-admin__date">{now.date}</span>}
           </div>
 
-          {view === 'users' ? <AccessPanel selfUsername={username} /> : view === 'comments' ? <><ReportsPanel /><HeldComments /></> : view === 'pages' ? <PagesPanel /> : view === 'ads' ? <AdsPanel /> : view === 'authors' ? <AuthorsPanel /> : view === 'geo' ? <GeoPanel /> : view === 'posts' ? <PublishedPosts /> : view === 'settings' ? <SiteSettingsPanel key={settingsStart} start={settingsStart} /> : view === 'cats' ? <CategoriesPanel /> : view === 'words' ? <PolicyPanel /> : <>
+          {view === 'users' ? <AccessPanel selfUsername={username} /> : view === 'comments' ? <><ReportsPanel /><HeldComments /></> : view === 'pages' ? <PagesPanel /> : view === 'ads' ? <AdsPanel /> : view === 'authors' ? <AuthorsPanel /> : view === 'geo' ? <GeoPanel /> : view === 'sales' ? <AdSalesPanel /> : view === 'posts' ? <PublishedPosts /> : view === 'settings' ? <SiteSettingsPanel key={settingsStart} start={settingsStart} /> : view === 'cats' ? <CategoriesPanel /> : view === 'words' ? <PolicyPanel /> : <>
           <div className="p-admin__stats">
             {stats.map((s) => (
               <div key={s.label} className={`p-admin__stat is-${s.tone}`}>

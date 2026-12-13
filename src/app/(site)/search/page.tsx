@@ -2,7 +2,7 @@ import { searchPostsFromApi } from '@/lib/api/http';
 import { PostCard } from '@/components/cards/Cards';
 import { toBn } from '@/lib/bn';
 
-export const metadata = { title: 'খুঁজুন — গল্পকথা' };
+export const metadata = { title: 'খুঁজুন — মুক্ত অক্ষর', robots: { index: false, follow: true } };
 
 /** Search over title, excerpt, author and tags. A plain GET form, so it works without JavaScript and can be shared as a link. */
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

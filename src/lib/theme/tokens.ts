@@ -74,7 +74,7 @@ export const TOKENS: TokenDef[] = [
   // header
   { key: 'color.header-bg', label: 'হেডারের রং', group: 'header', type: 'color', default: '#FFFFFF' },
   { key: 'color.header-border', label: 'হেডারের নিচের দাগ', group: 'header', type: 'color', default: '#E3E8E6' },
-  { key: 'color.logo-text', label: 'লোগোর নাম', group: 'header', type: 'color', default: '#10261E' },
+  { key: 'color.logo-text', label: 'লোগোর নাম', group: 'header', type: 'color', default: '#006A4E' },
   { key: 'color.logo-accent', label: 'লোগোর নামের দ্বিতীয় অংশ', group: 'header', type: 'color', default: '#D7263D' },
   { key: 'color.logo-mark', label: 'লোগো চিহ্নের রং', hint: 'নিজের লোগো আপলোড না করলে', group: 'header', type: 'color', default: '#006A4E' },
 

@@ -13,6 +13,25 @@ import { AuthorBox, PrevNext } from '@/components/article/ArticleExtras';
 import { SeriesBox } from '@/components/article/SeriesBox';
 import { getSeriesNavFromApi } from '@/lib/api/http';
 import { ReportButton } from '@/components/social/ReportButton';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE_NAME, abs, pageMetadata, plain, postPath } from '@/lib/seo';
+
+function decode(s: string) { try { return decodeURIComponent(s); } catch { return s; } }
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const slug = decode((await params).slug);
+  const post = await api.getPost(slug);
+  if (!post) return { title: 'পাওয়া যায়নি — মুক্ত অক্ষর', robots: { index: false } };
+  return pageMetadata({
+    title: `${post.title} — ${post.authorName} | ${SITE_NAME}`,
+    description: plain(post.excerpt || post.subtitle || post.poemLines || post.bodyHtml),
+    path: postPath(post.slug),
+    image: post.coverUrl,
+    type: 'article',
+    publishedTime: post.publishedAt,
+    authors: [abs(`/author/${post.authorUsername}`)]
+  });
+}
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   // Next hands over the path still percent-encoded, and Bengali slugs are common.
@@ -29,6 +48,28 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <article className={`p-article is-${post.kind}`} data-section="post.article">
       <ViewTracker slug={post.slug} />
+      <JsonLd data={{
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Article',
+            headline: post.title,
+            description: plain(post.excerpt || post.subtitle || post.bodyHtml),
+            inLanguage: 'bn',
+            datePublished: post.publishedAt,
+            mainEntityOfPage: abs(postPath(post.slug)),
+            ...(post.coverUrl ? { image: [abs(post.coverUrl)] } : {}),
+            author: { '@type': 'Person', name: post.authorName, url: abs(`/author/${post.authorUsername}`) },
+            publisher: { '@type': 'Organization', name: SITE_NAME, url: abs('/') },
+            articleSection: post.categoryName,
+            ...(post.tags.length ? { keywords: post.tags.join(', ') } : {})
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: post.breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.label, ...(b.href ? { item: abs(b.href) } : {}) }))
+          }
+        ]
+      }} />
       <div className="p-article__progress"><span /></div>
       <div className="l-wrap l-wrap--read">
         <nav className="p-article__crumbs" aria-label="পথ">
@@ -52,17 +93,18 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
       <div className="l-wrap l-wrap--read l-ad-row"><AdSlot slot="post.top" shape="banner" /></div>
 
-      <div className="l-wrap l-wrap--read">
+      <div className="l-wrap l-wrap--read p-article__read">
+        <aside className="p-article__stickyad" aria-label="বিজ্ঞাপন"><AdSlot slot="post.side" shape="tall" /></aside>
         <ArticleReader theme={post.articleTheme} parts={parts} likes={post.likes} postId={post.id} adSlot={<AdSlot slot="post.inarticle" shape="inline" />} />
         {seriesNav && <SeriesBox nav={seriesNav} currentSlug={post.slug} />}
         <div className="p-article__tags">
           <div>{post.tags.map((t) => <Link key={t} href={`/topic/${encodeURIComponent(t)}`} className="c-chip">{t}</Link>)}</div>
           <ReportButton postId={post.id} />
         </div>
+        <div className="l-ad-row"><AdSlot slot="post.bottom" shape="banner" /></div>
         <AuthorBox post={post} author={author} />
         <PrevNext post={post} />
         <Comments postId={post.id} enabled={post.commentsEnabled !== false} initialCount={post.commentCount ?? 0} />
-        <div className="l-ad-row"><AdSlot slot="post.bottom" shape="banner" /></div>
       </div>
 
       <section className="p-article__related" data-section="post.related">

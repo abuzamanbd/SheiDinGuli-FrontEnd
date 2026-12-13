@@ -6,6 +6,17 @@ import { AdSlot } from '@/components/AdSlot';
 import { Avatar } from '@/components/cards/Parts';
 import { Icon } from '@/components/Icon';
 import { AuthorTabs } from '@/components/article/AuthorTabs';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE_NAME, abs, pageMetadata, plain } from '@/lib/seo';
+
+function dec(s: string) { try { return decodeURIComponent(s); } catch { return s; } }
+
+export async function generateMetadata({ params }: { params: Promise<{ username: string }> }) {
+  const username = dec((await params).username);
+  const a = await api.getAuthor(username);
+  if (!a) return { title: 'লেখক পাওয়া যায়নি — মুক্ত অক্ষর', robots: { index: false } };
+  return pageMetadata({ title: `${a.name} — লেখক | ${SITE_NAME}`, description: plain(a.bio) || `${a.name}-এর গল্প, কবিতা আর স্মৃতিকথা।`, path: `/author/${encodeURIComponent(a.username ?? username)}`, image: a.avatarUrl, type: 'profile' });
+}
 
 export default async function AuthorPage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
@@ -14,6 +25,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ usernam
   const posts = await api.getAuthorPosts(username);
   return (
     <div className="p-author is-story" data-section="author.page">
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: author.name, url: abs(`/author/${encodeURIComponent(username)}`), ...(author.bio ? { description: plain(author.bio, 300) } : {}), ...(author.avatarUrl ? { image: abs(author.avatarUrl) } : {}) } }} />
       <div className="l-wrap l-ad-row"><AdSlot slot="author.top" shape="banner" /></div>
       <div className="p-author__cover" data-section="author.cover" />
       <div className="l-wrap p-author__main">
