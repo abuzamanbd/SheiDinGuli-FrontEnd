@@ -88,7 +88,7 @@ const settings: SiteSettings = {
   footerAbout: 'বাংলা ভাষায় গল্প, কবিতা আর শৈশবের স্মৃতি লেখা ও পড়ার একটি উন্মুক্ত আঙিনা।',
   footerGroups: [
     { heading: 'বিভাগ', links: [{ label: 'গল্প', href: '/category/golpo' }, { label: 'কবিতা', href: '/category/kobita' }, { label: 'শৈশবের স্মৃতি', href: '/category/smriti' }] },
-    { heading: 'প্ল্যাটফর্ম', links: [{ label: 'আমাদের সম্পর্কে', href: '/page/about' }, { label: 'প্রকাশনা নীতিমালা', href: '/page/policy' }, { label: 'গোপনীয়তা নীতি', href: '/page/privacy' }] },
+    { heading: 'প্ল্যাটফর্ম', links: [{ label: 'আমাদের সম্পর্কে', href: '/page/about' }, { label: 'লেখার নির্দেশিকা', href: '/page/writing-guide' }, { label: 'বিষয়বস্তু নীতিমালা', href: '/page/policy' }, { label: 'গোপনীয়তা নীতি', href: '/page/privacy' }, { label: 'ব্যবহারের শর্তাবলি', href: '/page/terms' }] },
     { heading: 'সহায়তা', links: [{ label: 'প্রশ্নোত্তর', href: '/page/faq' }, { label: 'যোগাযোগ', href: '/page/contact' }, { label: 'অভিযোগ জানান', href: '/page/report' }] }
   ],
   copyright: '© ২০২৬ মুক্ত অক্ষর। সর্বস্বত্ব সংরক্ষিত।',

@@ -248,6 +248,9 @@
   &__inner { padding-top: 52px; padding-bottom: 26px; }
   &__top { display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; }
   &__brand { flex: 1 1 300px; max-width: 380px; }
+  &__logo { display: flex; align-items: center; gap: 14px; }
+  &__mark { display: inline-flex; padding: 6px 10px; border-radius: 14px; background: #fff; flex-shrink: 0; }
+  &__tagline { margin-top: 2px; font-size: 13px; opacity: .85; }
   &__name { font-family: var(--font-heading); font-size: 30px; color: var(--color-footer-heading); }
   &__accent { color: var(--color-accent-bright); }
   &__about { margin-top: 10px; font-size: 15px; line-height: 1.75; }

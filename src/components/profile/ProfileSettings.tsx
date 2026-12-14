@@ -78,6 +78,10 @@ export function ProfileSettings({ displayName, username, startTab = 'personal' }
 
   const fail = (r: { message: string | null; fields?: Record<string, string> | null }) =>
     setMsg({ ok: false, text: r.fields && Object.keys(r.fields).length ? Object.values(r.fields).join(' ') : (r.message ?? "ঠিক মতো সংরক্ষণ করা যায়নি।") });
+  async function resendVerification() {
+    const r = await bff('POST', 'auth/resend-verification');
+    setMsg({ ok: r.ok, text: r.ok ? 'যাচাইয়ের ইমেইল পাঠানো হয়েছে। স্প্যাম ফোল্ডারও দেখুন।' : (r.message ?? 'পাঠানো যায়নি।') });
+  }
   const done = (text = 'পরিবর্তন সংরক্ষিত হয়েছে।') => { setMsg({ ok: true, text }); router.refresh(); };
 
   async function savePersonal() {
@@ -158,7 +162,7 @@ export function ProfileSettings({ displayName, username, startTab = 'personal' }
               <div className="c-ob__group">
                 <label htmlFor="pf-mail" className="c-ob__legend">ইমেইল <i>(ঐচ্ছিক)</i></label>
                 <input id="pf-mail" className="c-input" type="email" autoComplete="email" value={email} onChange={(e) => { setMsg(null); setEmail(e.target.value); }} />
-                <span className="c-ob__hint">{s.email && s.email === email.trim() ? (s.emailVerified ? '✓ যাচাইকৃত' : 'এখনো যাচাই হয়নি — যাচাইয়ের ইমেইল শীঘ্রই চালু হবে।') : 'ইমেইল বদলালে নতুনটি আবার যাচাই করতে হবে।'}</span>
+                <span className="c-ob__hint">{s.email && s.email === email.trim() ? (s.emailVerified ? '✓ যাচাইকৃত' : <>এখনো যাচাই হয়নি — ইমেইলে পাঠানো লিংকে ক্লিক করুন। <button type="button" className="c-auth__forgot" onClick={resendVerification}>আবার পাঠান</button></>) : 'ইমেইল বদলালে নতুনটি আবার যাচাই করতে হবে।'}</span>
               </div>
               <PersonalFields v={v} set={set} />
             </section>

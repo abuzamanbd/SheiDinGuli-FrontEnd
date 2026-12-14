@@ -220,6 +220,8 @@ function Team({ roles, selfUsername, onChanged }: { roles: RoleInfo[]; selfUsern
         <button type="button" className="c-btn" onClick={() => { setAdding(!adding); setFormError(null); }}><Icon name="plus" width={17} height={17} />নতুন সদস্য</button>
       </div>
 
+      <PromoteBox roles={assignable} selfUsername={selfUsername} onChanged={refresh} />
+
       {adding && (
         <div className="p-admin__form">
           <div className="p-admin__form-grid">
@@ -288,5 +290,76 @@ function Team({ roles, selfUsername, onChanged }: { roles: RoleInfo[]; selfUsern
       )}
       <p className="p-admin__hint">নতুন সদস্য তৈরি হলে তাঁকে অনবোর্ডিং ফর্ম পূরণ করতে হয় না। ভূমিকা বদলালে সেই সদস্যকে আবার লগইন করতে হবে।</p>
     </>
+  );
+}
+
+/**
+ * "Give an existing member a role": search any registered member (an author, for example) and add roles. Their other roles stay.
+ * This is how a Super Admin makes someone an admin without creating a second account.
+ */
+function PromoteBox({ roles, selfUsername, onChanged }: { roles: RoleInfo[]; selfUsername: string; onChanged: () => Promise<void> }) {
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState<StaffMember[] | null>(null);
+  const [picked, setPicked] = useState<Record<string, string[]>>({}); // user id -> roles after the change
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  // "Author" is the base role every member has; it is not offered as an admin role.
+  const offer = roles.filter((r) => r.name !== 'Author');
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) { setFound(null); return; }
+    const t = setTimeout(async () => {
+      const res = await bff<StaffMember[]>('GET', `users/search?q=${encodeURIComponent(term)}`);
+      if (res.ok) { setFound(res.data ?? []); setMsg(null); } else setMsg({ ok: false, text: res.message ?? 'খোঁজা যায়নি।' });
+    }, 300);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  async function save(m: StaffMember) {
+    const next = picked[m.id] ?? m.roles;
+    if (!next.length) return setMsg({ ok: false, text: 'কমপক্ষে একটি ভূমিকা রাখুন।' });
+    setBusy(m.id); setMsg(null);
+    const res = await bff('PUT', `users/${m.id}/roles`, { roles: next });
+    setBusy(null);
+    if (!res.ok) return setMsg({ ok: false, text: res.message ?? 'সংরক্ষণ হয়নি।' });
+    setMsg({ ok: true, text: `${m.displayName}-এর ভূমিকা সংরক্ষিত হয়েছে। পরের লগইন থেকে নতুন অনুমতি কাজ করবে।` });
+    setPicked((p) => { const c = { ...p }; delete c[m.id]; return c; });
+    const term = q.trim();
+    const again = await bff<StaffMember[]>('GET', `users/search?q=${encodeURIComponent(term)}`);
+    if (again.ok) setFound(again.data ?? []);
+    await onChanged();
+  }
+
+  return (
+    <div className="p-admin__form p-admin__promote" data-section="admin.promote">
+      <b>বিদ্যমান সদস্যকে ভূমিকা দিন</b>
+      <p className="p-admin__hint">নিবন্ধিত যেকোনো লেখককে অ্যাডমিন বা অন্য ভূমিকা দিতে ইউজারনেম, নাম বা ইমেইল লিখে খুঁজুন। তাঁর বর্তমান ভূমিকা যুক্ত থাকবে; ভূমিকা সরাতে টিক তুলে দিন।</p>
+      <input className="c-input" type="search" placeholder="ইউজারনেম, নাম বা ইমেইল (কমপক্ষে ২ অক্ষর)" aria-label="সদস্য খুঁজুন" value={q} onChange={(e) => setQ(e.target.value)} />
+      {msg && <p className={msg.ok ? 'p-admin__hint' : 'p-admin__error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {found && found.length === 0 && <p className="p-admin__empty">কোনো সদস্য পাওয়া যায়নি।</p>}
+      {found && found.length > 0 && (
+        <ul className="p-admin__promote-list">
+          {found.map((m) => {
+            const now = picked[m.id] ?? m.roles;
+            const me = m.username === selfUsername;
+            const dirty = !!picked[m.id];
+            return (
+              <li key={m.id}>
+                <span className="p-admin__ttl">{m.displayName}{me && <em className="p-admin__me"> (আপনি)</em>}<small>@{m.username}{m.email ? ` · ${m.email}` : ''}{!m.isActive ? ' · স্থগিত' : ''}</small></span>
+                <span className="p-admin__roles-pick">
+                  {offer.filter((r) => r.isActive || now.includes(r.name)).map((r) => (
+                    <button key={r.id} type="button" role="checkbox" aria-checked={now.includes(r.name)} disabled={me && r.name === SUPER_ADMIN}
+                      className={`c-chip${now.includes(r.name) ? ' is-on' : ''}`} onClick={() => setPicked({ ...picked, [m.id]: flip(now, r.name) })}>{roleLabel(r.name)}</button>
+                  ))}
+                </span>
+                <button type="button" className="c-btn c-btn--sm" disabled={!dirty || busy === m.id} onClick={() => save(m)}>{busy === m.id ? 'সংরক্ষণ হচ্ছে…' : 'সংরক্ষণ'}</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }

@@ -10,7 +10,7 @@ import { refreshSession } from '@/lib/auth/refresh';
  */
 const ALLOWED = [
   /^posts(\/|$)/, /^review(\/|$)/, /^users\/me(\/|$)/,
-  /^notifications(\/|$)/, /^advertiser(\/|$)/, /^media$/, /^reports\/posts\/[0-9a-fA-F-]{36}$/, /^authors\/[^/]+$/, /^public\//, /^social(\/|$)/, /^admin\/(posts|menus|categories|settings|catalog|policy|pages|reports|ads|authors|geo|advertisers|ad-requests|ad-payments)(\/|$)/, /^roles(\/|$)/, /^users\/staff(\/|$)/, /^users\/[0-9a-fA-F-]{36}\/(roles|suspend|activate)$/
+  /^notifications(\/|$)/, /^auth\/resend-verification$/, /^advertiser(\/|$)/, /^media$/, /^reports\/posts\/[0-9a-fA-F-]{36}$/, /^authors\/[^/]+$/, /^public\//, /^social(\/|$)/, /^admin\/(posts|menus|categories|settings|catalog|policy|pages|reports|ads|authors|geo|advertisers|ad-requests|ad-payments)(\/|$)/, /^roles(\/|$)/, /^users\/(staff|search)(\/|$)/, /^users\/[0-9a-fA-F-]{36}\/(roles|suspend|activate)$/
 ];
 
 /** These work without signing in (a signed-in caller just gets more: their own held comments, their like state). */

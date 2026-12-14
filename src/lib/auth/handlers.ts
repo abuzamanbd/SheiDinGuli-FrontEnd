@@ -15,7 +15,7 @@ export async function authenticate(kind: 'login' | 'register', request: Request)
 
   const payload = kind === 'login'
     ? { identifier: str(body.username), password: str(body.password, 128) }
-    : { firstName: str(body.first, 60), lastName: str(body.last, 60), username: str(body.username, 30), password: str(body.password, 128) };
+    : { firstName: str(body.first, 60), lastName: str(body.last, 60), username: str(body.username, 30), password: str(body.password, 128), acceptedRules: body.rules === true };
 
   const result = await callBackend<AuthResult & { detail?: string }>(`auth/${kind}`, payload);
   if (!result.ok || !result.data) {

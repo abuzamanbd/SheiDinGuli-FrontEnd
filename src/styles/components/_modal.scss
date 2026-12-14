@@ -81,7 +81,11 @@
   &__divider { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--color-text-muted); &::before, &::after { content: ""; flex: 1; height: 1px; background: var(--color-border); } }
   &__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; @include down($bp-sm) { grid-template-columns: 1fr; } }
   &__note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--color-text-muted); }
-  &__forgot { font-size: 13px; font-weight: 600; color: var(--color-accent); }
+  &__logo { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; border-radius: 12px; background: #fff; }
+  &__forgot { border: 0; background: transparent; padding: 0; font-size: 13px; font-weight: 600; color: var(--color-accent); cursor: pointer; }
+  &__back { border: 0; background: transparent; padding: 0; font-weight: 700; color: var(--color-primary); cursor: pointer; }
+  &__legal { margin: 0; font-size: 12px; line-height: 1.6; color: var(--color-text-muted); a { color: var(--color-primary); text-decoration: underline; } }
+  &__check--rules { align-items: flex-start; line-height: 1.6; font-size: 13.5px; input { margin-top: 3px; flex-shrink: 0; } a { color: var(--color-primary); text-decoration: underline; } }
   &__check { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; input { width: 18px; height: 18px; accent-color: var(--color-primary); margin: 0; } }
   &__error { padding: 10px 14px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-accent); font-size: 14px; }
   &__success { padding: 10px 14px; border-radius: 12px; background: var(--color-story-tint); color: var(--color-primary); font-size: 14px; }

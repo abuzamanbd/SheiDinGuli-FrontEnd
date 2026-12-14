@@ -130,7 +130,23 @@
 .c-editor img, .p-article__body img { max-width: 100%; height: auto; border-radius: 10px; }
 
 // ---- Static pages and reports
-.p-static { padding: 28px 0 48px; &__title { margin: 0 0 18px; font-size: 32px; color: var(--color-heading); } &__body { line-height: 1.9; font-size: 18px; p { margin: 0 0 1em; } img { max-width: 100%; height: auto; } } }
+.p-static {
+  padding: 28px 0 48px;
+  &__title { margin: 0 0 18px; font-size: 32px; color: var(--color-heading); }
+  &__body {
+    line-height: 1.9; font-size: 18px;
+    p { margin: 0 0 1em; }
+    img { max-width: 100%; height: auto; }
+    h2 { margin: 1.6em 0 .5em; font-size: 24px; line-height: 1.4; color: var(--color-heading); }
+    h3 { margin: 1.3em 0 .4em; font-size: 20px; line-height: 1.45; color: var(--color-heading); }
+    ul, ol { margin: 0 0 1.1em; padding-left: 1.6em; }
+    ul { list-style: disc; }
+    ol { list-style: decimal; }
+    li { margin: 0 0 .45em; }
+    a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+    small { color: var(--color-text-muted); }
+  }
+}
 .c-report { display: inline-flex; flex-direction: column; gap: 8px; align-items: flex-start;
   &__form { display: grid; gap: 8px; padding: 12px; border: 1.5px solid #d5dcd9; border-radius: 14px; background: #fff; min-width: 280px; label { display: grid; gap: 4px; font-size: 13px; color: var(--color-text-muted); } select, textarea { padding: 8px 10px; border: 1.5px solid #d5dcd9; border-radius: 10px; font: inherit; } } }
 
@@ -161,3 +177,12 @@
 
 .c-ob__dial { border: 0; background: transparent; font: inherit; color: inherit; padding: 0 2px; cursor: pointer; }
 
+
+// Pages opened from emails: reset password, verify email
+.p-account {
+  padding: 40px 0 64px;
+  &__box { max-width: 520px; margin: 0 auto; padding: 28px 28px 32px; background: #fff; border: 1px solid var(--color-border); border-radius: 20px; display: flex; flex-direction: column; gap: 16px; }
+  &__title { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: 30px; color: var(--color-heading); }
+  &__sub { margin: 0; color: var(--color-text-muted); }
+  &__form, &__done { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+}

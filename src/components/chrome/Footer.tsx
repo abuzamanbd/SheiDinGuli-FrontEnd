@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { SiteSettings } from '@/lib/types';
+import { BrandMark } from '../BrandMark';
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   return (
@@ -7,7 +8,13 @@ export function Footer({ settings }: { settings: SiteSettings }) {
       <div className="l-wrap s-footer__inner">
         <div className="s-footer__top">
           <div className="s-footer__brand">
-            <div className="s-footer__name">{settings.siteNameFirst}<span className="s-footer__accent">{settings.siteNameAccent}</span></div>
+            <div className="s-footer__logo">
+              <span className="s-footer__mark"><BrandMark height={50} /></span>
+              <div>
+                <div className="s-footer__name">{settings.siteNameFirst}<span className="s-footer__accent">{settings.siteNameAccent}</span></div>
+                <div className="s-footer__tagline">{settings.tagline}</div>
+              </div>
+            </div>
             <p className="s-footer__about">{settings.footerAbout}</p>
           </div>
           <div className="s-footer__groups">

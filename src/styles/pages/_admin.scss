@@ -110,3 +110,16 @@
 }
 
 @keyframes drawer-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+
+// Give an existing member a role; the admin guide
+.p-admin__promote { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.p-admin__promote-list small { display: block; font-weight: 400; color: var(--color-text-muted); }
+.p-admin__promote-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;
+  li { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff;
+    @media (max-width: 760px) { grid-template-columns: 1fr; } } }
+.p-guide__body { padding: 4px 4px 8px; line-height: 1.8; max-width: 980px;
+  h3 { margin: 1.6em 0 .4em; font-size: 18px; color: var(--color-heading); }
+  p, li { font-size: 15px; } ul, ol { padding-left: 1.4em; margin: .4em 0 1em; } ul { list-style: disc; } ol { list-style: decimal; } li { margin-bottom: .4em; }
+  a { color: var(--color-primary); text-decoration: underline; } code { background: var(--color-border-soft); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+  .p-admin__table td { vertical-align: top; } .p-admin__table small { display: block; color: var(--color-text-muted); } }

@@ -42,6 +42,8 @@ export function PostEditor({ postId }: { postId?: string }) {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
   const [preview, setPreview] = useState(false);
+  // Agreement to the writing guide and content rules. Ticked by default; the author can untick it, but then cannot submit.
+  const [agreed, setAgreed] = useState(true);
   const [tagText, setTagText] = useState('');
   const formRef = useRef(form); formRef.current = form;
   const idRef = useRef(id); idRef.current = id;
@@ -85,7 +87,8 @@ export function PostEditor({ postId }: { postId?: string }) {
     { label: 'শিরোনাম দেওয়া হয়েছে', ok: form.title.trim().length >= 3 },
     { label: 'ধরন বেছে নেওয়া হয়েছে', ok: !!category },
     { label: `লেখায় কমপক্ষে ${toBn(min)} শব্দ আছে`, ok: words >= min },
-    { label: 'মৌলিকতার ঘোষণায় টিক দেওয়া হয়েছে', ok: form.originalityConfirmed }
+    { label: 'মৌলিকতার ঘোষণায় টিক দেওয়া হয়েছে', ok: form.originalityConfirmed },
+    { label: 'লেখার নির্দেশিকা ও নীতিমালায় সম্মতি দেওয়া হয়েছে', ok: agreed }
   ];
 
   const payload = (f: EditorForm) => ({
@@ -146,7 +149,7 @@ export function PostEditor({ postId }: { postId?: string }) {
     setBusy(true);
     const savedId = await save(true);
     if (!savedId) { setBusy(false); return; }
-    const res = await bff<{ published: boolean; flagged: boolean }>('POST', `posts/${savedId}/submit`);
+    const res = await bff<{ published: boolean; flagged: boolean }>('POST', `posts/${savedId}/submit`, { agreedToGuidelines: agreed });
     setBusy(false);
     if (!res.ok || !res.data) return setToast({ text: res.message ?? 'জমা দেওয়া যায়নি।', tone: 'error' });
     setToast({ text: res.data.published ? 'আপনার লেখা প্রকাশিত হয়েছে!' : 'লেখা জমা হয়েছে। সম্পাদকীয় দল শীঘ্রই পর্যালোচনা করবে।', tone: 'ok' });
@@ -298,6 +301,14 @@ export function PostEditor({ postId }: { postId?: string }) {
             <label className="p-write__check"><input type="checkbox" disabled={locked} checked={form.isTranslation} onChange={(e) => set({ isTranslation: e.target.checked })} />এটি একটি অনুবাদ</label>
             <label className="p-write__check"><input type="checkbox" disabled={locked} checked={form.originalityConfirmed} onChange={(e) => set({ originalityConfirmed: e.target.checked })} />
               <span>আমি নিশ্চিত করছি যে এটি আমার নিজের মৌলিক লেখা এবং প্রকাশনা নীতিমালা মেনে লেখা হয়েছে। <b>*</b></span></label>
+          </div>
+
+          <div className="p-write__box p-write__box--rules">
+            <h2>নির্দেশিকা ও নীতিমালা</h2>
+            <label className="p-write__check">
+              <input type="checkbox" name="guidelines" disabled={locked} checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+              <span>আমি <a href="/page/writing-guide" target="_blank" rel="noopener">লেখার নির্দেশিকা</a> ও <a href="/page/policy" target="_blank" rel="noopener">বিষয়বস্তু নীতিমালা</a> পড়েছি এবং এই লেখা সেগুলো মেনে লেখা। যৌনতা, নগ্নতা, ধর্মীয় বা সংখ্যালঘুদের প্রতি আঘাত, রাজনৈতিক প্রচারণা, বিদ্বেষ, সহিংসতা, অস্ত্র ও সন্ত্রাস বিষয়ক লেখা গ্রহণযোগ্য নয়।</span>
+            </label>
           </div>
 
           <div className="p-write__box">

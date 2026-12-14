@@ -7,9 +7,10 @@ const FIELD_MESSAGES: Record<string, string> = {
   lastname: 'নামের শেষ অংশ লিখুন (সর্বোচ্চ ৬০ অক্ষর)',
   username: 'ইউজারনেম ৩–৩০ অক্ষরের হতে হবে; ইংরেজি অক্ষর, সংখ্যা, ডট বা _ চলবে',
   password: 'পাসওয়ার্ড ৮ থেকে ১২৮ অক্ষরের হতে হবে',
-  identifier: 'ইউজারনেম লিখুন'
+  identifier: 'ইউজারনেম লিখুন',
+  acceptedrules: 'নিবন্ধনের আগে নির্দেশিকা ও নীতিমালায় সম্মতি দিন'
 };
-const FORM_FIELD: Record<string, string> = { firstname: 'first', lastname: 'last', username: 'username', password: 'password', identifier: 'username' };
+const FORM_FIELD: Record<string, string> = { firstname: 'first', lastname: 'last', username: 'username', password: 'password', identifier: 'username', acceptedrules: 'rules' };
 
 /** Turns an API failure into a Bengali message the form can show. */
 export function toFormError(status: number, problem: Problem | null): AuthFormError {
